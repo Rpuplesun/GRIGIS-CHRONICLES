@@ -415,7 +415,7 @@
   bindTip('#allies', 88);
   bindTip('#synbar', 132);
   // 설명 상자는 패널 왼쪽으로 펼쳐진다. 내용 길이에 맞춰 커지므로 글자가 잘리지 않는다
-  function tipAt(b) { const r = b.getBoundingClientRect(), s = $('#side').getBoundingClientRect(); ui.tipY = (r.top - s.top) / (s.height / 1440); }
+  function tipAt(b) { const r = b.getBoundingClientRect(), s = $('#side').getBoundingClientRect(); ui.tipY = (r.top - s.top) / (s.height / $('#side').offsetHeight); }
   function placeTip() {
     const t = $('#tip'), blocked = dlg || (G && (me().boonPick || me().eventPick)) || !$('#settings').hidden || !$('#confirm').hidden;
     const on = !blocked && !!lastHtml['#tip']; t.hidden = !on; if (!on) return;
@@ -663,6 +663,7 @@
   function resize() {
     const s = Math.min(window.innerWidth / 2560, window.innerHeight / 1440);
     $('#root').style.transform = `translate(-50%, -50%) scale(${s})`;
+    $('#root').classList.toggle('compact', s < 0.62); // 작은 화면(Steam Deck 1280×800 등): 지휘 패널을 1.2배로 키우고 전장을 그만큼 줄인다(style.css #root.compact)
     cv.style.imageRendering = save.opt.sharp !== false || Number.isInteger(s * K) ? 'pixelated' : 'auto';
   }
   window.addEventListener('resize', resize);

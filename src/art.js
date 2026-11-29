@@ -37,7 +37,12 @@
     knight: (r, g, b) => [r * 0.55, g * 0.5, b * 0.8],
   };
   const baseOf = (id) => { const i = id.indexOf('~'); return i < 0 ? id : id.slice(0, i); };
-  DD.frames = (id0) => { const id = baseOf(id0); return (id === 'trap_push' ? [[0, 0, 24, 24, 12], [0, 0, 24, 24, 12]] : id === 'd_wyvern' ? [[0, 0, 28, 28, 14], [0, 0, 28, 28, 14]] : A.frames[keyOf(id)] || A.frames.t_void); };
+  // 땅별 고유 악마 시트에는 쓰러지는 그림(9~11번 프레임)이 없다 → 첫 프레임을 눌러 만든다(기울어짐 → 주저앉음 → 납작)
+  const FALL = { d_sapper: 1, d_ember: 1, d_stalker: 1, d_shaman: 1, d_tide: 1, d_knight: 1 }, SQUASH = [0.78, 0.52, 0.3], DARK = [0.9, 0.75, 0.6];
+  // 그림별 색 보정. 심연 기사는 검보라라 악마성 바닥에 묻힌다 → 갑옷을 밝히고 보랏빛을 올린다(외곽선은 그대로)
+  const ADJ = { d_knight: (r, g, b) => (r + g + b < 90 ? [r, g, b] : [r * 1.28 + 10, g * 1.15 + 5, b * 1.35 + 20]) };
+  const rawFrames = (id0) => { const id = baseOf(id0); return (id === 'trap_push' ? [[0, 0, 24, 24, 12], [0, 0, 24, 24, 12]] : id === 'd_wyvern' ? [[0, 0, 28, 28, 14], [0, 0, 28, 28, 14]] : A.frames[keyOf(id)] || A.frames.t_void); };
+  DD.frames = (id) => { const fr = rawFrames(id); return FALL[id] && fr.length === 9 ? fr.concat([fr[0], fr[0], fr[0]]) : fr; };
   const cache = {};
   function makePushTrap(i, mode) {
     const c = document.createElement('canvas'); c.width = 24; c.height = 24;
@@ -75,11 +80,20 @@
       if (t && !(mode & 2)) { const im = x.getImageData(0, 0, c.width, c.height), p = im.data; for (let k2 = 0; k2 < p.length; k2 += 4) { if (!p[k2 + 3]) continue; const v = t(p[k2], p[k2 + 1], p[k2 + 2]); for (let j = 0; j < 3; j++) p[k2 + j] = Math.max(0, Math.min(255, v[j])); } x.putImageData(im, 0, 0); }
       return (cache[k] = c);
     }
+    if (FALL[id] && i >= 9 && rawFrames(id).length === 9) { // 쓰러지는 프레임: 서 있는 그림을 발밑 기준으로 누르고 어둡게
+      const src = DD.frame(id, 0, mode), k2 = Math.min(2, i - 9), c = document.createElement('canvas'), x = c.getContext('2d'), h = Math.max(3, Math.round(src.height * SQUASH[k2])), wd = Math.round(src.width * (1 + 0.18 * (k2 + 1)));
+      c.width = wd; c.height = src.height; x.imageSmoothingEnabled = false; x.drawImage(src, 0, 0, src.width, src.height, 0, src.height - h, wd, h);
+      if (!(mode & 2)) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(10,6,14,' + (1 - DARK[k2]) + ')'; x.fillRect(0, 0, wd, src.height); }
+      c.ax = Math.round(src.ax * wd / src.width);
+      return (cache[k] = c);
+    }
     const fr = DD.frames(id), f = fr[Math.min(i, fr.length - 1)], c = document.createElement('canvas'), x = c.getContext('2d');
     c.width = f[2]; c.height = f[3];
     if (mode & 1) { x.translate(f[2], 0); x.scale(-1, 1); }
     x.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
     if (mode & 2) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, f[2], f[3]); }
+    if (ADJ[id] && rawFrames(id).length === 9 && !(mode & 2)) { // 12프레임 시트(다시 그린 그림)가 들어오면 보정하지 않는다
+      const im = x.getImageData(0, 0, c.width, c.height), p = im.data; for (let q = 0; q < p.length; q += 4) { if (!p[q + 3]) continue; const v = ADJ[id](p[q], p[q + 1], p[q + 2]); for (let j = 0; j < 3; j++) p[q + j] = Math.max(0, Math.min(255, v[j])); } x.setTransform(1, 0, 0, 1, 0, 0); x.putImageData(im, 0, 0); }
     c.ax = mode & 1 ? f[2] - f[4] : f[4];
     return (cache[k] = c);
   };

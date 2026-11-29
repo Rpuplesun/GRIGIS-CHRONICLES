@@ -446,3 +446,12 @@ kbd{font:inherit;font-size:22px;color:var(--dim)}
 #settings .vol{margin-bottom:20px}
 /* 길 편집의 적용 칸: 한 줄짜리 수치 띠가 이름을 가리지 않게 낮춘다 */
 .slot.gl[data-a="edit:1"] .cost{height:30px;line-height:26px;box-shadow:0 -2px 0 #07050a}
+
+/* ── 작은 화면(창 너비 약 1590px 미만, Steam Deck 1280×800 포함): 지휘 패널을 1.2배로 키워 글자를 읽을 수 있게 하고, 전장은 4.5% 줄여 가운데 둔다.
+   패널 높이가 1200px로 줄어드는 만큼 큰 시계와 묶음 제목을 접는다(남은 시간은 '다음 0:39'에, 묶음은 칸 그림으로 구분된다) ── */
+#root.compact #game{align-items:center;background:#000}
+#root.compact #field{zoom:.955;flex:none}
+#root.compact #side{zoom:1.2;height:1200px;flex:none}
+#root.compact #top .timer{display:none}
+#root.compact #bar .grp h3{display:none}
+#root.compact #bar{gap:8px}
