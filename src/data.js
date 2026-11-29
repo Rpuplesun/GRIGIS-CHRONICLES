@@ -97,7 +97,7 @@
       units: [
         U('갈퀴병', 1, 30, 0, 125, 12, 14, 0.9, 36, 'u_merfolk_1', { sig: 'swift' }),
         U('조수 주술사', 2, 80, 5, 95, 13, 72, 1.2, 28, 'u_merfolk_2', { sig: 'mend', heal: 18, req: { b: 'coral' } }),
-        U('심해 거인', 3, 200, 35, 840, 44, 18, 1.2, 26, 'u_merfolk_3', { sig: 'burst', splash: 18, req: { b: 'trench', cnt: ['pool', 1] } }),
+        U('심해 거인', 3, 180, 35, 840, 48, 18, 1.2, 26, 'u_merfolk_3', { sig: 'burst', splash: 18, req: { b: 'trench', cnt: ['pool', 1] } }),
         U('작살수', 2, 85, 5, 100, 34, 84, 1.35, 28, 'u_merfolk_4', { sig: 'reach', pierce: 0.6, req: { b: 'coral' } }),
       ],
       blds: [
@@ -159,22 +159,41 @@
     bat: { name: '가고일', hp: 38, atk: 3, rng: 12, as: 1.0, spd: 36, gold: 9, fly: true, spr: 'd_bat', desc: '경량 비행 · 길과 벽을 무시하고 심장으로 직진 · 원거리 공격과 탑만 닿는다' },
     wyvern: { name: '심연 비룡', hp: 155, atk: 14, rng: 46, as: 1.35, spd: 25, gold: 18, mat: 4, fly: true, heavy: true, spr: 'd_wyvern', desc: '정예 비행 · 벽과 길을 넘어 날며 원거리 화염을 뿜는다 · 대공 화력 필수' },
     warlock: { name: '흑마술사', hp: 72, atk: 14, rng: 72, as: 1.4, spd: 22, gold: 13, mat: 3, spr: 'd_warlock', desc: '원거리 · 길가 건물을 부순다 · 벽으로 시야를 막자' },
+    // 땅마다 하나씩 나오는 고유 악마 (전용 9프레임 아틀라스 스프라이트: art-src/demons-2/land-demons.png)
+    sapper: { name: '갱도 폭파병', hp: 58, atk: 8, rng: 12, as: 1.0, spd: 30, gold: 9, mat: 1, land: 'cave', sap: 3, boom: 45, spr: 'd_sapper', desc: '건물만 노린다 · 건물에 3배 피해 · 쓰러지면 폭발해 주변 건물을 부순다 · 건물에 닿기 전에 잡자' },
+    ember: { name: '불씨 악귀', hp: 150, atk: 14, rng: 15, as: 1.2, spd: 21, gold: 14, mat: 3, land: 'fire', heavy: true, scorch: 0.03, spr: 'd_ember', desc: '중장갑 · 가까이 있는 유닛의 체력을 초당 3% 태운다 · 원거리 공격으로 잡자' },
+    stalker: { name: '황야 추적견', hp: 78, atk: 11, rng: 13, as: 0.7, spd: 50, gold: 9, land: 'wild', light: true, runner: true, spr: 'd_stalker', desc: '유닛을 무시하고 심장으로만 달린다 · 유닛으로는 못 막는다 · 방벽·늪·탑으로 잡자' },
+    shaman: { name: '포자 주술사', hp: 80, atk: 10, rng: 68, as: 1.5, spd: 22, gold: 14, mat: 3, land: 'forest', mend: 0.04, spr: 'd_shaman', desc: '원거리 · 주변 악마의 체력을 초당 4% 되살린다 · 먼저 잡자' },
+    tide: { name: '심해 악귀', hp: 190, atk: 15, rng: 15, as: 1.2, spd: 19, gold: 15, mat: 3, land: 'water', heavy: true, regen: 0.03, spr: 'd_tide', desc: '중장갑 · 초당 체력 3% 재생 · 화력을 모아 한 번에 잡자' },
+    knight: { name: '심연 기사', hp: 210, atk: 18, rng: 15, as: 1.1, spd: 22, gold: 18, mat: 4, land: 'abyss', heavy: true, ward: 0.1, spr: 'd_knight', desc: '중장갑 · 한 대에 최대 체력의 10%까지만 받는다 · 빠른 공격과 함정으로 깎자' },
     boss: { name: '악마 군주', hp: 1500, atk: 40, rng: 20, as: 1.4, spd: 15, gold: 200, mat: 30, splash: 16, heavy: true, spr: 'd_boss', desc: '중장갑 · 광역 공격 · 길 전체를 돌아오며 건물도 부순다 · 다섯 웨이브마다' },
   };
   // 처치 골드와 방어력(한 대 맞을 때마다 깎는 피해). 방어력은 웨이브가 갈수록 오른다 → 한 방이 약한 유닛은 뒤로 갈수록 힘을 못 쓴다
-  { const GOLD = { imp: 5, hound: 6, brute: 13, warlock: 11, bat: 7, wyvern: 18 }, ARM = { imp: 1, hound: 1, bat: 1, warlock: 2, wyvern: 3, brute: 4, boss: 6 };
+  { const GOLD = { imp: 5, hound: 6, brute: 13, warlock: 11, bat: 7, wyvern: 18 }, ARM = { imp: 1, hound: 1, bat: 1, warlock: 2, wyvern: 3, brute: 4, boss: 6, sapper: 1, stalker: 1, shaman: 2, ember: 4, tide: 4, knight: 5 };
     for (const k in GOLD) DD.DEMONS[k].gold = GOLD[k]; for (const k in ARM) DD.DEMONS[k].arm = ARM[k]; }
   DD.armAt = (t, w) => DD.DEMONS[t].arm * (0.5 + 0.1 * w);
-  // 웨이브 w(1~20)의 구성
-  DD.waveList = function (w) {
-    const l = [];
+  // 웨이브 w(1~20)의 구성. land(땅 id)를 주면 그 땅의 편성으로 바뀐다: 기본 악마의 비율이 달라지고 고유 악마가 섞인다
+  // (튜토리얼과 land가 없는 호출은 기본 편성)
+  DD.LAND_WAVE = {
+    cave: { uniq: 'sapper', from: 4, per: 3 },
+    fire: { uniq: 'ember', from: 5, per: 4, imp: 1.3, brute: 0.75 },
+    wild: { uniq: 'stalker', from: 4, per: 3, hound: 1.4, houndFrom: 3, brute: 0.6 },
+    forest: { uniq: 'shaman', from: 6, per: 5, warlock: 1.3, warlockFrom: 5, imp: 0.85 },
+    water: { uniq: 'tide', from: 5, per: 4, brute: 0.85, imp: 0.8 },
+    abyss: { uniq: 'knight', from: 6, per: 4, fly: 1.5, mix: 10 },
+  };
+  DD.LAND_UNIQ = Object.keys(DD.LAND_WAVE).filter((k) => k !== 'abyss').map((k) => DD.LAND_WAVE[k].uniq);
+  DD.waveList = function (w, land) {
+    const l = [], L = DD.LAND_WAVE[land] || {};
     const add = (t, n) => { for (let i = 0; i < n; i++) l.push(t); };
-    add('imp', 5 + 2 * w);
-    if (w >= 3) add('brute', Math.floor(w * 0.8));
-    if (w >= 4) add('bat', Math.max(1, Math.floor((w - 2) / 3)));
-    if (w >= 5) add('hound', w - 3);
-    if (w >= 7) add('warlock', Math.floor(w / 2));
-    if (w >= 8) add('wyvern', Math.max(1, Math.floor((w - 5) / 4)));
+    add('imp', Math.round((5 + 2 * w) * (L.imp || 1)));
+    if (w >= 3) add('brute', Math.max(1, Math.floor(w * 0.8 * (L.brute || 1))));
+    if (w >= 6) add('bat', Math.max(1, Math.floor(((w - 2) / 3) * (L.fly || 1)))); // 원거리 유닛·탑을 갖출 시간을 준다(4웨이브면 대응 수단이 없는 종족이 있다)
+    if (w >= (L.houndFrom || 5)) add('hound', Math.max(1, Math.round((w - 3) * (L.hound || 1))));
+    if (w >= (L.warlockFrom || 7)) add('warlock', Math.max(1, Math.floor((w / 2) * (L.warlock || 1))));
+    if (w >= 8) add('wyvern', Math.max(1, Math.floor(((w - 5) / 4) * (L.fly || 1))));
+    if (L.uniq && w >= L.from) add(L.uniq, 1 + Math.floor((w - L.from) / L.per));
+    if (L.mix && w >= L.mix) add(DD.LAND_UNIQ[w % DD.LAND_UNIQ.length], 1 + Math.floor((w - L.mix) / 4)); // 악마성: 다른 땅의 고유 악마가 웨이브마다 돌아가며 섞인다
     if (w % 5 === 0) add('boss', 1);
     return l;
   };
@@ -254,7 +273,7 @@
   };
   DD.HAZ_T = { first: 90, every: 75, len: 12 };
   DD.HOME = { human: 'cave', dragon: 'fire', beast: 'wild', spirit: 'forest', merfolk: 'water' };
-  DD.STAGE_MUL = [0.8, 1.1, 1.4, 1.75, 2.15, 2.6]; // 차례가 뒤로 갈수록 악마가 강해진다
+  DD.STAGE_MUL = [0.65, 0.9, 1.1, 1.3, 1.5, 1.75]; // 차례가 뒤로 갈수록 악마가 강해진다
   // 종족별 스테이지 순서: 고향 → 다른 네 종족의 땅 → 악마성
   DD.stageOrder = (race) => [DD.HOME[race]].concat(DD.RACE_IDS.filter((r) => r !== race).map((r) => DD.HOME[r]), ['abyss']);
   DD.stageOf = (race, pos) => Object.assign({}, DD.LANDS[DD.stageOrder(race)[pos]], { mul: DD.STAGE_MUL[pos] });
@@ -438,7 +457,7 @@
   DD.entCount = (stage, diff, tutorial, extraEnt) => {
     if (tutorial) return 1; const s = stage + (diff >= 2 ? 1 : 0) + (diff >= 3 ? 1 : 0);
     const lay = DD.layoutOf(stage), maxE = lay === 'center' ? 4 : 3;
-    const base = lay === 'center' ? (s < 4 ? 2 : s < 6 ? 3 : 4) : s < 2 ? 1 : s < 4 ? 2 : 3;
+    const base = lay === 'center' ? (s < 4 ? 2 : s < 6 ? 3 : 4) : s < 2 ? 1 : s < 5 ? 2 : 3; // 위쪽 심장 배치의 셋째 입구는 다섯째 스테이지의 어려움부터 열린다
     return Math.min(maxE, base + (extraEnt ? 1 : 0));
   };
   DD.entsFor = (n, lay) => { const C = DD.C, mx = C.ENT_T[0], L = [0, C.GH >> 1], R = [C.GW - 1, C.GH >> 1]; return ((lay || C.LAYOUT) === 'center' ? [C.ENT_T, [mx, 0], L, R] : [C.ENT_T, L, R]).slice(0, n); };
@@ -528,17 +547,17 @@
     { id: 'merge10', cat: 'common', name: '연금술사', desc: '한 판에 조합을 10번 한다', sh: 30, test: (x) => x.d.nMerge >= 10 },
     { id: 'rank2', cat: 'common', name: '백전노장', desc: '유닛 하나를 백전노장까지 키운다', sh: 30, test: (x) => x.d.nRank2 >= 1 },
     { id: 'lords', cat: 'common', name: '군주 사냥꾼', desc: '한 판에 군주 넷을 쓰러뜨린다', sh: 50, test: (x) => x.d.bossKills >= 4 },
-    { id: 'alpha', cat: 'common', name: '우두머리 사냥', desc: '한 판에 우두머리 악마 열을 쓰러뜨린다', sh: 30, test: (x) => x.d.eliteKills >= 10 },
+    { id: 'alpha', cat: 'common', name: '우두머리 사냥', desc: '우두머리 악마 열을 쓰러뜨리고 승리한다', sh: 30, test: (x) => x.win && x.d.eliteKills >= 10 },
     { id: 'mission5', cat: 'common', name: '임무 완수', desc: '한 판에 미션을 5번 성공한다', sh: 40, test: (x) => x.d.nMission >= 5 },
-    { id: 'traps', cat: 'common', name: '함정 설계자', desc: '한 판에 함정으로 악마 50을 쓰러뜨린다', sh: 30, test: (x) => x.d.trapKills >= 50 },
+    { id: 'traps', cat: 'common', name: '함정 설계자', desc: '한 판에 함정으로 악마 120을 쓰러뜨린다', sh: 30, test: (x) => x.d.trapKills >= 120 },
     { id: 'rush', cat: 'common', name: '속전속결', desc: '한 판에 웨이브를 10번 앞당긴다', sh: 30, test: (x) => x.d.nCall >= 10 },
     { id: 'endless30', cat: 'common', name: '끝없는 밤', desc: '무한 침공에서 30웨이브를 넘긴다', sh: 100, test: (x) => x.G.endless && x.d.wavesCleared >= 30 },
     // 신규 시스템 연계 도전 업적
     { id: 'oath3', cat: 'challenge', name: '시련의 정복자', desc: '시련의 맹약 3개를 활성화한 채 승리한다', sh: 80, test: (x) => x.win && x.G.oaths && x.G.oaths.length >= 3 },
-    { id: 'push40', cat: 'challenge', name: '되돌려 보내기', desc: '한 판에 충격 발판으로 악마를 40회 이상 밀쳐낸다', sh: 40, test: (x) => (x.d.pushN || 0) >= 40 },
+    { id: 'push40', cat: 'challenge', name: '되돌려 보내기', desc: '한 판에 충격 발판으로 악마를 80회 이상 밀쳐낸다', sh: 40, test: (x) => (x.d.pushN || 0) >= 80 },
     { id: 'spectwin', cat: 'challenge', name: '극한의 공학', desc: '한 판에 Lv.3 특화 타워 2종을 모두 건설한다', sh: 40, test: (x) => (x.d.specIds && x.d.specIds.length >= 2) || new Set(x.d.blds.filter((b) => b.spec).map((b) => b.spec.id)).size >= 2 },
-    { id: 'pulse3', cat: 'challenge', name: '심장의 부름', desc: '한 판에 심장 공명을 3회 이상 발동한다', sh: 40, test: (x) => (x.d.pulseN || 0) >= 3 },
-    { id: 'event3', cat: 'challenge', name: '역사의 증인', desc: '한 판에 전령 사건을 3회 이상 해결한다', sh: 35, test: (x) => !!(x.d.chronicle && x.d.chronicle.length >= 3) },
+    { id: 'pulse3', cat: 'challenge', name: '심장의 부름', desc: '한 판에 심장 공명을 8회 이상 발동한다', sh: 40, test: (x) => (x.d.pulseN || 0) >= 8 },
+    { id: 'event3', cat: 'challenge', name: '역사의 증인', desc: '전령 사건 넷을 모두 해결하고 승리한다', sh: 35, test: (x) => x.win && !!(x.d.chronicle && x.d.chronicle.length >= 4) },
     { id: 'medal5', cat: 'challenge', name: '전선의 영웅', desc: '멀티에서 연합 훈장 5중첩을 달성한다', sh: 60, test: (x) => (x.G.medals || 0) >= 5 },
     // 종족별 특색 업적
     { id: 'h_fort', cat: 'human', name: '철옹성', desc: '인간족으로 방어 시설을 동시에 14개 이상 세우고 승리한다', sh: 40, test: (x) => x.win && x.d.race === 'human' && (x.d.maxDefBlds || 0) >= 14 },

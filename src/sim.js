@@ -39,9 +39,16 @@
 
   // ── 던전 격자: 0 바닥(건물 자리), 1 길(악마가 걷는 칸), 2 벽(통과·사격 불가) ──
   // 기본 길: 입구에서 심장까지 곧게. 길을 늘이는 것은 사령관의 몫이다
-  DD.defaultGrid = function (nEnt) {
+  // straight=true(튜토리얼)는 곧은 길. 실전의 위쪽 심장 배치는 두 번 꺾인 길에서 시작한다: 한 줄로 뭉쳐 싸우지 않고, 길을 고치는 본보기가 된다
+  DD.defaultGrid = function (nEnt, straight) {
     const gr = new Uint8Array(GW * GH), mx = C.ENT_T[0], hy = C.HEART_T[1], my = GH >> 1;
     const row = (y, a, b) => { for (let x = a; x <= b; x++) gr[key(x, y)] = 1; }, col = (x, a, b) => { for (let y = a; y <= b; y++) gr[key(x, y)] = 1; };
+    if (C.LAYOUT !== 'center' && !straight) {
+      const L = mx - 6, R = mx + 6;
+      col(mx, GH - 4, GH - 1); row(GH - 4, L, mx); col(L, my, GH - 4); row(my, L, R); col(R, hy + 4, my); row(hy + 4, mx, R); col(mx, hy + 2, hy + 4);
+      if (nEnt >= 2) row(my, 0, L); if (nEnt >= 3) row(my, R, GW - 1);
+      return gr;
+    }
     col(mx, hy + 2, GH - 1);
     if (C.LAYOUT === 'center') {
       if (nEnt >= 2) col(mx, 0, hy - 2);
@@ -212,11 +219,13 @@
 
   // 전체 지도(6px 칸, 116×80칸)에서 던전의 자리. k: 방 회전(0 입구가 아래, 1 오른쪽, 2 위, 3 왼쪽), cor: 게이트→입구 회랑
   const SLOT = {
-    N: { x0: 44, y0: 0, k: 0, cor: [[58, 34], [58, 20]] }, E: { x0: 92, y0: 25, k: 3, cor: [[64, 40], [91, 40]] },
+    N: { x0: 44, y0: 4, k: 0, cor: [[58, 34], [58, 24]] }, E: { x0: 92, y0: 25, k: 3, cor: [[64, 40], [91, 40]] },
     S: { x0: 44, y0: 60, k: 2, cor: [[58, 46], [58, 59]] }, W: { x0: 4, y0: 25, k: 1, cor: [[52, 40], [24, 40]] },
     SE: { x0: 75, y0: 60, k: 2, cor: [[58, 46], [58, 57], [89, 57], [89, 59]] }, SW: { x0: 12, y0: 60, k: 2, cor: [[58, 46], [58, 57], [26, 57], [26, 59]] },
   };
   DD.worldSlots = (n) => ({ 1: ['N'], 2: ['N', 'S'], 3: ['N', 'E', 'W'], 4: ['N', 'E', 'S', 'W'], 5: ['N', 'E', 'SE', 'SW', 'W'] }[n].map((s) => SLOT[s]));
+  // 요새가 셋(N·E·W)이면 아래가 비므로 지도 전체를 내려 가운데에 둔다(px). 위쪽 방은 상단 요새 바에 가리지 않게 y0=4에서 시작한다
+  DD.worldOff = (n) => (n === 3 ? 66 : 0);
   // 방 안 칸 좌표(벽 포함, 실수 가능) → 전체 지도 칸 좌표
   DD.worldCell = (s, lx, ly) => (s.k === 0 ? [s.x0 + lx, s.y0 + ly] : s.k === 2 ? [s.x0 + GW + 2 - lx, s.y0 + GH + 2 - ly] : s.k === 1 ? [s.x0 + ly, s.y0 + lx] : [s.x0 + GH + 2 - ly, s.y0 + lx]);
 
@@ -286,7 +295,7 @@
     const hh = Math.round(1000 * (1 + 0.08 * (m.bHp || 0)) * (fragile ? 0.6 : 1));
     d.heart = { k: 'h', x: C.HEART.x, y: C.HEART.y, hp: hh, mhp: hh, r: 38, hit: 0 };
     d.ents = DD.entsFor(G.nEnt, G.layout);
-    const straight = DD.defaultGrid(G.nEnt); d.roadCap0 = DD.gridCount(straight).road + 12; setCaps(G, d);
+    const straight = DD.defaultGrid(G.nEnt, G.tutorial); d.roadCap0 = DD.gridCount(straight).road + 12; setCaps(G, d);
     let gr = p.bot ? DD.botGrid(G.nEnt) : straight;
     if (p.layout) {
       const u = Uint8Array.from(p.layout);
@@ -821,6 +830,7 @@
       if (effArm && src) amt = Math.max(amt * 0.25, amt - effArm); // 방어력: 한 대마다 깎되 4분의 1은 들어간다
       if (effArm > 2 && amt < raw * 0.55 && G.rnd() < 0.22) fx(d, 'block', t.x, t.y - 10, 0.22);
       if (src && src.def && src.def.shred) { t.shredT = 3; t.shred = Math.max(t.shred || 0, src.def.shred); }
+      if (t.def.ward && amt > t.mhp * t.def.ward) { amt = t.mhp * t.def.ward; if (G.rnd() < 0.3) fx(d, 'block', t.x, t.y - 10, 0.22); } // 심연 기사: 한 대에 받는 피해에 상한이 있다
       const dealt = Math.min(Math.max(0, t.hp), amt);
       if (src && dealt > 0) {
         const cat = src.k === 'b' ? (src.def.kind === 'trap' ? 'traps' : 'towers') : src.hero ? 'heroes' : 'units';
@@ -851,6 +861,10 @@
       d.mat += (t.def.mat || 0) + (G.rnd() < 0.1 ? 1 : 0) + (t.elite ? 5 : 0);
       if (t.def.spr === 'd_boss') { d.bossKills++; G.events.push({ t: 'bossDead', d: d.i }); }
       if (t.elite) d.eliteKills++;
+      if (t.def.boom) { // 갱도 폭파병: 쓰러지며 터져 주변 건물을 부순다
+        for (const b of d.blds) if (b.hp > 0 && b.def.kind !== 'trap' && !(d.invulnBldT > 0) && d2(b, t) < 34 * 34) { b.hp -= t.def.boom * (t.sc ? t.sc[1] : 1); b.hit = 0.15; }
+        fx(d, 'boom', t.x, t.y - 4, 0.3, { c: 'o2', r: 34 });
+      }
       if (src && src.k === 'b' && src.def.kind === 'trap') {
         d.trapKills++;
         if (d.boons.includes('trapboom')) {
@@ -990,6 +1004,37 @@
     if (!wallAt(d, u.x, p[1]) && Math.abs(p[1] - u.y) > 0.05) { u.y = p[1]; u.mv = true; u.nav = null; return true; }
     u.nav = null; return false;
   }
+  // 지름길 판정: (cx,cy) 길 칸에서 한 칸 건너 길 칸으로 넘어가면 심장까지 minSave칸 이상 줄어드는가.
+  // 임프(vault=false)는 벽 없는 바닥 틈새만, 지옥견(vault=true)은 1칸 벽도 넘는다. 돌려주는 값은 [착지 x, y, 넘는 칸 x, y]
+  function gapJump(grid, dist, cx, cy, vault) {
+    const dv0 = dist[key(cx, cy)], minSave = vault ? 6 : 5;
+    if (!(dv0 > minSave)) return null;
+    let best = null, bestDv = dv0 - minSave + 1;
+    for (const [dx, dy] of NB) {
+      const mx = cx + dx, my = cy + dy, lx = cx + dx * 2, ly = cy + dy * 2;
+      if (!inG(mx, my) || !inG(lx, ly)) continue;
+      const mg = grid[key(mx, my)];
+      if (mg === 1 || DD.isFixed(mx, my)) continue; // 이미 길이나 시설이면 건너뛸 필요 없음
+      if (!vault && mg !== 0) continue; // 임프는 벽(2)에 막힌다
+      if (grid[key(lx, ly)] !== 1) continue;
+      const ldv = dist[key(lx, ly)];
+      if (ldv >= 0 && ldv < bestDv) { bestDv = ldv; best = [lx, ly, mx, my]; }
+    }
+    return best;
+  }
+  // 길 편집 미리보기용: 격자 전체에서 지름길이 나는 틈새 칸을 모은다. { x, y(넘는 칸), imp(임프도 통과), save(줄어드는 칸 수) }
+  DD.shortcuts = function (grid, dist) {
+    const out = new Map();
+    for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) {
+      if (grid[key(cx, cy)] !== 1 || !(dist[key(cx, cy)] > 0)) continue;
+      for (const vault of [false, true]) {
+        const j = gapJump(grid, dist, cx, cy, vault); if (!j) continue;
+        const k = key(j[2], j[3]), save = dist[key(cx, cy)] - dist[key(j[0], j[1])] - 2, o = out.get(k) || { x: j[2], y: j[3], imp: false, save: 0 };
+        if (!vault) o.imp = true; o.save = Math.max(o.save, save); out.set(k, o);
+      }
+    }
+    return [...out.values()];
+  };
   const prog = (d, e) => { const cx = tx(e.x), cy = ty(e.y), v = inG(cx, cy) ? d.dist[key(cx, cy)] : -1; return v < 0 ? 999 : v; }; // 심장까지 남은 칸
   const roadAt = (d, x, y) => { const cx = tx(x), cy = ty(y); return inG(cx, cy) ? d.grid[key(cx, cy)] === 1 : DD.entOutside(d.ents, cx, cy); };
   function nearest(e, list, maxD) {
@@ -1005,7 +1050,7 @@
   }
 
   function spawnWave(G, d, w) {
-    const base = DD.waveList(w), sc = DD.waveScale(w), list = [];
+    const base = DD.waveList(w, G.tutorial ? null : G.st.id), sc = DD.waveScale(w), list = [];
     const mu = DD.MUTS[G.muts[w]] || {}, mu2 = G.muts2 && DD.MUTS[G.muts2[w]] ? DD.MUTS[G.muts2[w]] : {}, D = G.D;
     const wm = d.nextWaveMod || {}; d.nextWaveMod = null;
     const n = Math.round(base.length * d.share * (mu.n || 1) * (mu2.n || 1) * (wm.nMul || 1));
@@ -1017,8 +1062,10 @@
     const ne = d.ents.length, th = G.thrust[w], rest = d.ents.map((e, i) => i).filter((i) => i !== th); // 주공 입구로 6할, 나머지는 고르게
     const entOf = (i) => (ne < 2 || th == null ? 0 : i % 5 < 3 ? th : rest[((i / 5) | 0) % rest.length]);
     const spdBase = (mu.spd || 1) * (mu2.spd || 1) * (G.hasOath('fast') ? 1.2 : 1);
-    const hpBase = sc.hp * G.st.mul * easy * D.hp * (mu.hp || 1) * (mu2.hp || 1) * (wm.hpMul || 1);
-    const atkBase = sc.atk * Math.sqrt(G.st.mul) * D.atk * (mu.atk || 1) * (mu2.atk || 1) * (wm.atkMul || 1);
+    // 스테이지 배율은 첫 웨이브부터 다 걸지 않는다: 1웨이브에 4할 남짓에서 시작해 10웨이브에 온전히 걸린다(뒤 스테이지도 초반에 살림을 꾸릴 틈을 준다)
+    const stMul = G.st.mul > 1 ? 1 + (G.st.mul - 1) * Math.min(1, 0.4 + 0.06 * w) : G.st.mul;
+    const hpBase = sc.hp * stMul * easy * D.hp * (mu.hp || 1) * (mu2.hp || 1) * (wm.hpMul || 1);
+    const atkBase = sc.atk * Math.sqrt(stMul) * D.atk * (mu.atk || 1) * (mu2.atk || 1) * (wm.atkMul || 1);
     const gmBase = (mu.gold || 1) * (mu2.gold || 1) * (wm.goldMul || 1);
     list.forEach((t, i) => d.queue.push({ arm: DD.armAt(t, w), elite: i === ei || i === ei2, ent: t === 'boss' ? 0 : entOf(i), at: G.t + (i / list.length) * 25, t, hp: hpBase, atk: atkBase, spd: spdBase, gm: gmBase, gim: t === 'boss' ? DD.BOSS[w] || (w > C.WAVES ? 'all' : null) : null }));
     d.queue.sort((a, b) => a.at - b.at);
@@ -1064,6 +1111,17 @@
     if (e.slowT > 0) e.slowT -= DT; if (e.shredT > 0) e.shredT -= DT;
     if (e.jumpCd > 0) e.jumpCd -= DT;
     if (e.burnT > 0) { e.burnT -= DT; e.hp = Math.max(1, e.hp - e.burnDps * DT); }
+    // 땅별 고유 악마의 성질: 재생(심해 악귀), 주변 악마 치유(포자 주술사), 주변 유닛 화상(불씨 악귀)
+    if (e.def.regen && e.hp < e.mhp) e.hp = Math.min(e.mhp, e.hp + e.mhp * e.def.regen * DT);
+    if (e.def.mend) {
+      e.mt = (e.mt || 0) - DT;
+      if (e.mt <= 0) {
+        e.mt = 1; let any = false;
+        for (const o of d.demons) if (o !== e && o.hp > 0 && o.hp < o.mhp && !o.def.mend && d2(o, e) < 46 * 46) { o.hp = Math.min(o.mhp, o.hp + o.mhp * e.def.mend * (o.gim ? 0.25 : 1)); any = true; }
+        if (any) fx(d, 'heal', e.x, e.y - 8, 0.3);
+      }
+    }
+    if (e.def.scorch) for (const u of d.units) if (u.hp > 1 && d2(u, e) < 30 * 30) { u.hp = Math.max(1, u.hp - u.mhp * e.def.scorch * DT); u.hit = Math.max(u.hit || 0, 0.05); }
     if (e.jump) { // 틈새 침투(임프) · 벽 도약(지옥견) 진행 중
       e.jump.t += DT;
       const p = Math.min(1, e.jump.t / e.jump.T);
@@ -1134,19 +1192,8 @@
       }
       // 몬스터별 미로·벽 지름길 기믹: 임프는 벽 없는 1칸 바닥 틈새 통과, 지옥견은 1칸 벽·틈새 도약 (중장갑 악귀·군주는 불가)
       if ((e.def.squeeze || e.def.vault) && (e.jumpCd || 0) <= 0 && inG(tcx0, tcy0)) {
-        const dv0 = d.dist[key(tcx0, tcy0)], minSave = e.def.vault ? 6 : 5;
-        if (dv0 > minSave && !(tr && tr.def.kind === 'wall')) {
-          let bestL = null, bestDv = dv0 - minSave + 1;
-          for (const [dx, dy] of NB) {
-            const mx = tcx0 + dx, my = tcy0 + dy, lx = tcx0 + dx * 2, ly = tcy0 + dy * 2;
-            if (!inG(mx, my) || !inG(lx, ly)) continue;
-            const mg = d.grid[key(mx, my)];
-            if (mg === 1 || DD.isFixed(mx, my)) continue; // 이미 길이나 시설이면 건너뛸 필요 없음
-            if (e.def.squeeze && !e.def.vault && mg !== 0) continue; // 임프는 벽(2)에 막힌다!
-            if (d.grid[key(lx, ly)] !== 1) continue;
-            const ldv = d.dist[key(lx, ly)];
-            if (ldv >= 0 && ldv < bestDv) { bestDv = ldv; bestL = [lx, ly]; }
-          }
+        if (!(tr && tr.def.kind === 'wall')) {
+          const bestL = gapJump(d.grid, d.dist, tcx0, tcy0, !!e.def.vault);
           if (bestL) {
             e.tg = null;
             e.jump = { x0: e.x, y0: e.y, x1: tcx(bestL[0]), y1: tcy(bestL[1]), t: 0, T: e.def.vault ? 0.48 : 0.42, h: e.def.vault ? 18 : 11 };
@@ -1161,14 +1208,14 @@
     if (e.rt <= 0 || (e.tg && e.tg.hp <= 0)) {
       e.rt = 0.35; e.tg = null;
       const agg = Math.max(e.def.rng + 8, 44); let bd = agg * agg;
-      for (const u of d.units) { // 닿는 유닛, 또는 길 위에 서서 막는 유닛만 노린다
+      if (!e.def.runner && !e.def.sap) for (const u of d.units) { // 닿는 유닛, 또는 길 위에 서서 막는 유닛만 노린다 (추적견은 유닛을 무시하고, 폭파병은 건물만 본다)
         if (u.hp <= 0) continue; const q = d2(e, u); if (q >= bd) continue;
         const reach = e.def.rng + u.r;
         if (q <= reach * reach ? !ranged || los(d, e, u) : !ranged && roadAt(d, u.x, u.y)) { bd = q; e.tg = u; }
       }
-      if (!e.tg && (ranged || boss)) { // 흑마술사와 군주는 길가의 건물도 부순다
-        const b = nearest(e, d.blds.filter((x) => x.def.kind !== 'trap'), e.def.rng + 12 + (boss ? 6 : 0));
-        if (b && los(d, e, b)) e.tg = b;
+      if (!e.tg && (ranged || boss || e.def.sap)) { // 흑마술사와 군주는 길가의 건물도 부순다. 폭파병은 길에서 조금 떨어진 건물까지 찾아간다
+        const b = nearest(e, d.blds.filter((x) => x.def.kind !== 'trap'), e.def.rng + 12 + (boss ? 6 : e.def.sap ? 22 : 0));
+        if (b && (e.def.sap || los(d, e, b))) e.tg = b;
       }
     }
     let t = e.tg;
@@ -1203,7 +1250,7 @@
     const reach = e.def.rng + t.r;
     if (d2(e, t) <= reach * reach) {
       e.mv = false; e.face = t.x >= e.x ? 1 : -1;
-      if (e.cd <= 0) { e.cd = e.def.as; e.atkT = 0.3; strike(G, d, e, t, e.atk * (t.k === 'b' && (e.gim === 'ram' || e.gim === 'all') ? 4 : 1) * (G.hz === 'abyss' ? 1.3 : 1), e.def.splash, 'p2'); }
+      if (e.cd <= 0) { e.cd = e.def.as; e.atkT = 0.3; strike(G, d, e, t, e.atk * (t.k === 'b' && (e.gim === 'ram' || e.gim === 'all') ? 4 : t.k === 'b' && e.def.sap ? e.def.sap : 1) * (G.hz === 'abyss' ? 1.3 : 1), e.def.splash, 'p2'); }
     } else {
       const p = step2(e, t.x, t.y, e.def.spd * (e.spd || 1) * (e.slow || 1));
       if (p && (t.k !== 'u' || roadAt(d, p[0], p[1]))) { e.x = p[0]; e.y = p[1]; e.mv = true; } else { e.tg = null; e.rt = 0.2; }

@@ -345,6 +345,13 @@
       gd.path.forEach(([cx, cy], i) => { ctx.fillStyle = P[(rt + i) % 4 === 0 ? 'W' : 'g2']; ctx.fillRect(tcx(cx) - 1, tcy(cy) - 1, 3, 3); });
       // 심장에 닿지 않는 길은 붉게 칠해 끊긴 곳을 보여 준다
       if (ui.draft) for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) if (ui.draft.grid[cx + cy * GW] === 1 && ui.draft.dist[cx + cy * GW] < 0) dither(ctx, 8, 'r2', OX + cx * T, OY + cy * T, T, T);
+      // 지름길이 나는 틈새: 임프도 지나는 바닥 틈은 붉게, 지옥견만 넘는 벽은 주황으로 깜박인다
+      if (ui.draft && ui.draft.cuts) for (const c of ui.draft.cuts) {
+        const X = OX + c.x * T, Y = OY + c.y * T, col = c.imp ? 'r1' : 'o2';
+        dither(ctx, rt % 4 < 2 ? 2 : 3, col, X + 2, Y + 2, T - 4, T - 4);
+        ctx.fillStyle = P.K; ctx.fillRect(X + T / 2 - 2, Y + 5, 4, 10); ctx.fillRect(X + T / 2 - 2, Y + 17, 4, 4);
+        ctx.fillStyle = P[col] || P.r1; ctx.fillRect(X + T / 2 - 1, Y + 6, 2, 8); ctx.fillRect(X + T / 2 - 1, Y + 18, 2, 2);
+      }
       for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) if (DD.isFixed(cx, cy)) dither(ctx, 4, 'K', OX + cx * T, OY + cy * T, T, T);
       if (ui.hover) { const [cx, cy] = ui.hover, X = OX + cx * T, Y = OY + cy * T; ctx.fillStyle = P[ui.tool === 1 ? 'g1' : ui.tool === 2 ? 's1' : 'r1']; ctx.fillRect(X, Y, T, 1); ctx.fillRect(X, Y + T - 1, T, 1); ctx.fillRect(X, Y, 1, T); ctx.fillRect(X + T - 1, Y, 1, T); }
     }
@@ -413,7 +420,7 @@
   // ── 전체 지도(멀티): 가운데 게이트에서 회랑이 각 방으로. 한 칸 6px, 점 하나가 유닛 하나 ──
   const S6 = 6;
   DD.worldPick = function (G, x, y) {
-    const sl = DD.worldSlots(G.dungeons.length);
+    const sl = DD.worldSlots(G.dungeons.length); y -= DD.worldOff(G.dungeons.length);
     for (let i = 0; i < sl.length; i++) { const s = sl[i], w = s.k % 2 ? GH + 2 : GW + 2, h = s.k % 2 ? GW + 2 : GH + 2; if (x >= s.x0 * S6 && x < (s.x0 + w) * S6 && y >= s.y0 * S6 && y < (s.y0 + h) * S6) return i; }
     return -1;
   };
@@ -421,6 +428,7 @@
     const TT = G.t, sl = DD.worldSlots(G.dungeons.length);
     ctx.imageSmoothingEnabled = false;
     for (let y = 0; y < C.H; y += T) for (let x = 0; x < C.W; x += T) ctx.drawImage(DD.tile('void', 'cave'), x, y);
+    ctx.save(); ctx.translate(0, DD.worldOff(G.dungeons.length));
     const cell = (cx, cy, col) => { ctx.fillStyle = P[col]; ctx.fillRect(Math.round(cx * S6), Math.round(cy * S6), S6, S6); };
     const pts = (cor) => { const out = []; for (let i = 0; i < cor.length - 1; i++) { const [ax, ay] = cor[i], [bx, by] = cor[i + 1], n = Math.abs(bx - ax) + Math.abs(by - ay); for (let j = 0; j < n; j++) out.push([ax + Math.sign(bx - ax) * j, ay + Math.sign(by - ay) * j]); } out.push(cor[cor.length - 1]); return out; };
     G.dungeons.forEach((d, i) => {
@@ -451,6 +459,7 @@
     });
     glow(ctx, (C.W >> 1) - 3, (C.H >> 1) + 3, 46, 'r3');
     DD.blit(ctx, 'gate', ((TT * 6) | 0) % 6, (C.W >> 1) - 3, (C.H >> 1) + 34);
+    ctx.restore();
     if (ui.veil > 0) DD.veil(ctx, ui.veil);
   };
 })();

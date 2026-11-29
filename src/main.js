@@ -91,10 +91,10 @@
       })()}</section>
       <footer><button class="start" data-m="start:1">출전</button>${resumeBtn}<button data-m="story:1">이야기</button>${endBtn}<button data-m="tutorial:1">튜토리얼</button><button data-m="codex:1">연대기</button><button data-m="ach:1">업적 ${DD.ACH.filter((a) => save.ach[a.id]).length}/${DD.ACH.length}</button><button data-m="settings:1">설정</button>${exitBtn}
         <details class="help"><summary>조작법</summary><div class="helpbox">
-        <p><b>유닛</b> 클릭·드래그 선택(더블클릭 같은 유닛, Ctrl+A 전체) → 바닥 클릭 배치 · Shift+F1~F3 부대 지정(F1~F3 선택) · Z 위치 고수 · Q W R Y 소환 · T 영웅 · X 영웅 기술 · B V 승급 · C 각인 · K 동맹 원군 · Shift+2~5 멀티 긴급 파병 · 소환소나 제단을 누르면 집결지 지정</p>
-        <p><b>건물</b> A S D F G → 칸 클릭(Shift 연속) · 건물은 바닥, 방벽은 길 위 · H J L 함정 · 거점 위는 체력 +25% · 고른 탑 표적 전환 · U 강화 (Lv.2 탑 U→1/2 특화) · P 심장 공명 · Del 철거</p>
-        <p><b>길 편집</b> E (Z 길, X 벽, C 지우기, 우클릭 지우기, Ctrl+Z 되돌리기) · 길 최대 ${C.ROAD_MAX}, 벽 최대 ${C.WALL_MAX} · 입구↔심장 연결 필수</p>
-        <p><b>기타</b> 1 2 3 속도 · Space 일시정지 · N 다음 웨이브(보너스 골드) · Tab 지도 · Esc 취소 · 한글 입력 상태에서도 단축키가 듣는다</p></div></details></footer>`;
+        <p><b>유닛</b> 클릭·드래그 선택(더블클릭 같은 유닛, Ctrl+A 전체) → 바닥 클릭 배치 · Shift+F1~F3 부대 지정(F1~F3 선택) · Z⁠ 위치 고수 · Q⁠ W⁠ R⁠ Y⁠ 소환 · T⁠ 영웅 · X⁠ 영웅 기술 · B⁠ V⁠ 승급 · C⁠ 각인 · K⁠ 동맹 원군 · Shift+2~5 멀티 긴급 파병 · 소환소나 제단을 누르면 집결지 지정</p>
+        <p><b>건물</b> A⁠ S⁠ D⁠ F⁠ G⁠ → 칸 클릭(Shift 연속) · 건물은 바닥, 방벽은 길 위 · H⁠ J⁠ L⁠ 함정 · 거점 위는 체력 +25% · 고른 탑 표적 전환 · U⁠ 강화 (Lv.2 탑 U⁠→1/2 특화) · P⁠ 심장 공명 · Del 철거</p>
+        <p><b>길 편집</b> E⁠ (Z⁠ 길, X⁠ 벽, C⁠ 지우기, 우클릭 지우기, Ctrl+Z 되돌리기) · 길 최대 ${C.ROAD_MAX}, 벽 최대 ${C.WALL_MAX} · 입구↔심장 연결 필수</p>
+        <p><b>기타</b> 1 2 3 속도 · Space 일시정지 · N⁠ 다음 웨이브(보너스 골드) · Tab 지도 · Esc 취소 · 한글 입력 상태에서도 단축키가 듣는다</p></div></details></footer>`;
     fitMenu(); setTimeout(fitMenu, 0); // 번역이 끝난 뒤의 길이로 한 번 더 맞춘다
   }
   $('#menu').addEventListener('click', (ev) => {
@@ -136,7 +136,7 @@
     $('#game').hidden = false; $('#feed').innerHTML = ''; $('#herocard').innerHTML = ''; $('#banner').innerHTML = '';
     if (isResume) {
       const d0 = me();
-      for (let w = 1; w <= G.wave; w++) DD.waveList(w).forEach((t) => ui.seenD.add(t));
+      for (let w = 1; w <= G.wave; w++) DD.waveList(w, G.tutorial ? null : G.st.id).forEach((t) => ui.seenD.add(t));
       ui.lastHp = d0.heart.hp; ui.heroReady = d0.heroT <= 0; ui.low = d0.heart.hp < d0.heart.mhp * 0.3; ui.busy = !!(d0.demons.length || d0.queue.length);
       script = { steps: [], i: 0, goal: null, el: 0 };
       toast('저장된 전투를 이어갑니다', 'good');
@@ -177,6 +177,8 @@
   function advance() { if (!dlg) return; DD.Audio.play('click'); if (++dlg.i >= dlg.lines.length) { const f = dlg.onEnd; dlg = null; drawDlg(); if (f) f(); } else drawDlg(); }
   $('#dialog').addEventListener('click', (ev) => { if (!ev.target.closest('[data-a]')) advance(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over) paused = true; }); // 창을 떠나면 멈춘다
+  // 데스크톱 판: 다른 창으로 넘어가면(Alt+Tab·오버레이 밖 클릭) 멈춘다. 설정 → 화면에서 끌 수 있다
+  window.addEventListener('blur', () => { if (DESK && save.opt.bgPause !== false && G && !G.over && !paused && !ui.edit) { paused = true; lastHtml = {}; } });
   function setGoal(t) { const el = $('#goal'); el.hidden = !t; el.innerHTML = t ? `<small>목표</small>${t}` : ''; }
   function buildScript() {
     const d = me(), race = d.race, land = G.st, steps = [];
@@ -187,12 +189,19 @@
       if (land.id === 'abyss') { if (!save.seen['abyss_' + race]) steps.push({ adv: race, say: [DD.TIPS.final].concat(m), mark: 'abyss_' + race }); }
       else if (land.home !== race && !save.seen['land_' + race + land.id]) steps.push({ adv: land.home, say: [DD.LAND_HOST[land.id]].concat(m), mark: 'land_' + race + land.id });
     }
-    if (!save.seen.tip_heart) steps.push({ adv: race, when: (g, x) => x.heart.hp < x.heart.mhp * 0.5, say: [DD.TIPS.heart], mark: 'tip_heart' });
+    // 상황 팁(한 번씩): 비행 악마 첫 등장, 임프·지옥견의 첫 지름길, 심장 위기
+    if (!save.seen.tip_fly) steps.push({ tip: 1, adv: race, when: (g, x) => x.demons.some((e) => e.def.fly), say: DD.TIPS.fly, mark: 'tip_fly' });
+    if (!save.seen.tip_gap) steps.push({ tip: 1, adv: race, when: (g, x) => x.demons.some((e) => e.jump), say: DD.TIPS.gap, mark: 'tip_gap' });
+    if (!save.seen.tip_heart) steps.push({ tip: 1, adv: race, when: (g, x) => x.heart.hp < x.heart.mhp * 0.5, say: [DD.TIPS.heart], mark: 'tip_heart' });
     script = { steps, i: 0, goal: null, el: 0 };
   }
   function runScript(dt) { // 조건이 되면 참모가 말하고, 목표가 있으면 달성(또는 제한 시간)까지 기다린다
-    const st = script.steps[script.i]; if (!st || dlg || G.over) return;
+    let st = script.steps[script.i]; if (!st || dlg || G.over) return;
     const d = me();
+    if (st.tip && !script.goal && !st.when(G, d, ui)) { // 상황 팁은 순서 없이: 조건이 먼저 된 것을 앞으로 당긴다
+      const j = script.steps.findIndex((x, k) => k > script.i && x.tip && x.when(G, d, ui));
+      if (j > 0) { st = script.steps.splice(j, 1)[0]; script.steps.splice(script.i, 0, st); }
+    }
     if (script.goal) { if (!paused) script.el += dt; if (st.done(G, d, ui) || (st.limit && script.el >= st.limit)) { script.goal = null; script.i++; setGoal(''); } return; }
     if (!st.when || st.when(G, d, ui)) say(st.adv, st.say, () => { if (st.mark) { save.seen[st.mark] = 1; persist(); } if (st.goal) { script.goal = st.goal; script.el = 0; setGoal(st.goal); } else script.i++; });
   }
@@ -248,7 +257,7 @@
   const slot = (act, body, tip, o) => { const key = o.key ? kl(o.key) : '', gl = body.includes('class="glyph"') && !/\bshort\b/.test(o.cls || ''); // gl: 큰 기호 + 이름 칸, klong: 긴 단축키 딱지(Esc·^Z)
     return `<button class="slot ${o.on ? 'on' : ''} ${o.cls || ''} ${gl ? 'gl' : ''} ${key.length > 1 ? 'klong' : ''} ${spotOf() === act ? 'spot' : ''}" data-a="${act}" data-tip="${tip.replace(/"/g, '&quot;')}" ${o.dim ? 'data-dim="1"' : ''}>${key ? `<kbd>${key}</kbd>` : ''}${body}</button>`; };
   const grp = (name, slots, cls) => `<div class="grp ${cls || ''}"><h3>${name}</h3><div class="slots">${slots}</div></div>`;
-  const nextWave = () => { if ((!G.endless && G.wave >= C.WAVES)) return '마지막 웨이브'; const c = {}, mu = DD.MUTS[G.muts[G.wave + 1]], mu2 = G.muts2 && DD.MUTS[G.muts2[G.wave + 1]]; const bg = DD.BOSS_GIM[DD.BOSS[G.wave + 1]]; DD.waveList(G.wave + 1).forEach((t) => (c[t] = (c[t] || 0) + 1)); return Object.keys(c).map((t) => { const m = t === 'boss' && bg && !G.tutorial ? Object.assign({}, DD.DEMONS[t], bg, DD.ATLAS.frames['d_lord_' + DD.BOSS[G.wave + 1]] ? { spr: 'd_lord_' + DD.BOSS[G.wave + 1] } : {}) : DD.DEMONS[t]; const ar = Math.round(DD.armAt(t, G.wave + 1)); return `<span class="${m.fly ? 'fly' : ''}" data-tip="<b>${m.name} ×${c[t]}</b>방어 ${ar}<br>${m.desc}">${icon(m.spr, 2)}${c[t]}</span>`; }).join(' ') + (G.thrust[G.wave + 1] != null ? ` <span class="thr" data-tip="<b>주공 · ${DD.gateName(me().ents[G.thrust[G.wave + 1]])} 입구</b>다음 웨이브의 악마 열에 여섯이 이 입구로 온다">주공 ${DD.gateName(me().ents[G.thrust[G.wave + 1]])}</span>` : '') + (mu ? ` <span class="mut" data-tip="<b>변이 · ${mu.name}</b>${mu.desc}">${mu.name}</span>` : '') + (mu2 ? ` <span class="mut" data-tip="<b>이중 변이 · ${mu2.name}</b>${mu2.desc}">${mu2.name}</span>` : ''); };
+  const nextWave = () => { if ((!G.endless && G.wave >= C.WAVES)) return '마지막 웨이브'; const c = {}, mu = DD.MUTS[G.muts[G.wave + 1]], mu2 = G.muts2 && DD.MUTS[G.muts2[G.wave + 1]]; const bg = DD.BOSS_GIM[DD.BOSS[G.wave + 1]]; DD.waveList(G.wave + 1, G.tutorial ? null : G.st.id).forEach((t) => (c[t] = (c[t] || 0) + 1)); return Object.keys(c).map((t) => { const m = t === 'boss' && bg && !G.tutorial ? Object.assign({}, DD.DEMONS[t], bg, DD.ATLAS.frames['d_lord_' + DD.BOSS[G.wave + 1]] ? { spr: 'd_lord_' + DD.BOSS[G.wave + 1] } : {}) : DD.DEMONS[t]; const ar = Math.round(DD.armAt(t, G.wave + 1)); return `<span class="${m.fly ? 'fly' : ''}" data-tip="<b>${m.name} ×${c[t]}</b>방어 ${ar}<br>${m.desc}">${icon(m.spr, 2)}${c[t]}</span>`; }).join(' ') + (G.thrust[G.wave + 1] != null ? ` <span class="thr" data-tip="<b>주공 · ${DD.gateName(me().ents[G.thrust[G.wave + 1]])} 입구</b>다음 웨이브의 악마 열에 여섯이 이 입구로 온다">주공 ${DD.gateName(me().ents[G.thrust[G.wave + 1]])}</span>` : '') + (mu ? ` <span class="mut" data-tip="<b>변이 · ${mu.name}</b>${mu.desc}">${mu.name}</span>` : '') + (mu2 ? ` <span class="mut" data-tip="<b>이중 변이 · ${mu2.name}</b>${mu2.desc}">${mu2.name}</span>` : ''); };
   const UKEY = ['Q', 'W', 'R', 'Y'], BKEY = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'L'];
   // ───────── 조작 키 바꾸기 ─────────
   // 동작은 기본 자판 위치(ev.code)로 부르고, save.opt.keys가 { 동작: 실제 자판 }으로 바꿔 준다. 두 동작이 같은 자판을 쓰지 않게 맞바꾼다.
@@ -259,6 +268,7 @@
   let keyInv = null, keyWait = null, keyMsg = '', setView = 'main';
   const keyOf = (a) => (save.opt.keys && KEYOK.test(save.opt.keys[a] || '') ? save.opt.keys[a] : a); // 동작 → 실제 자판
   const keyLbl = (a) => { const c = keyOf(a); return KEYLBL[c] || c.replace(/^Key/, ''); };
+  DD.keyLabel = (letter) => keyLbl('Key' + letter); // 설명 글 속 단축키 글자(i18n.js keyFix)
   const kl = (letter) => (/^[A-Z]$/.test(letter) ? keyLbl('Key' + letter) : letter); // 칸에 붙는 단축키 딱지
   function mapKey(code) { // 실제 자판 → 동작. 다른 데로 옮겨 간 기본 자판은 아무 일도 하지 않는다
     if (!keyInv) { keyInv = {}; KEYACTS.forEach(([a]) => { keyInv[a] = null; }); KEYACTS.forEach(([a]) => { keyInv[keyOf(a)] = a; }); }
@@ -269,9 +279,9 @@
     if (other) keys[other[0]] = old;
     keys[a] = code;
     Object.keys(keys).forEach((k) => { if (keys[k] === k) delete keys[k]; });
-    keyInv = null; persist(); lastHtml = {};
+    keyInv = null; persist(); lastHtml = {}; DD.refreshText();
   }
-  function resetKeys() { delete save.opt.keys; keyInv = null; persist(); lastHtml = {}; }
+  function resetKeys() { delete save.opt.keys; keyInv = null; persist(); lastHtml = {}; DD.refreshText(); }
   const escTip = (s) => String(s).replace(/"/g, '&quot;');
   function synHtml(d) {
     if (ui.world || G.tutorial) return '';
@@ -312,23 +322,24 @@
         const qs = x.alive && x.bot ? `<span class="qsend" data-a="quicksend:${x.i}" data-tip="${escTip(`<b>긴급 파병 · ${x.R.name}</b>예비 병력 2기를 즉시 파견한다 · 단축키 Shift+${x.i + 1}`)}">⚡지원</span>` : '';
         return `<button class="${ui.view === x.i && !ui.world ? 'on' : ''} ${x.alive ? '' : 'dead'} ${danger ? 'danger' : ''}" data-a="view:${x.i}">${x.i + 1} ${x.i === G.human ? '나' : x.R.name} <small>${x.alive ? '♥' + pct(x.heart.hp / x.heart.mhp) + '%' : '함락'}</small>${qs}</button>`;
       }).join('')
-      + (G.dungeons.some((x) => x.i !== G.human && x.alive && x.bot) ? `<button data-a="sos:1" ${d.sosCd > 0 ? 'disabled' : ''} data-tip="<b>지원 요청</b>여유 있는 동맹 요새에서 병력을 부른다 · 단축키 K">지원 요청 <kbd>${kl('K')}</kbd>${d.sosCd > 0 ? ' ' + mmss(d.sosCd) : ''}</button>` : ''));
+      + (G.dungeons.some((x) => x.i !== G.human && x.alive && x.bot) ? `<button data-a="sos:1" ${d.sosCd > 0 ? 'disabled' : ''} data-tip="<b>지원 요청</b>여유 있는 동맹 요새에서 병력을 부른다 · 단축키 K⁠">지원 요청 <kbd>${kl('K')}</kbd>${d.sosCd > 0 ? ' ' + mmss(d.sosCd) : ''}</button>` : ''));
     else set('#allies', '');
     const sb = synHtml(d); set('#synbar', sb); $('#synbar').hidden = !sb;
+    $('#banner').style.visibility = $('#herocard').style.visibility = $('#feed').style.visibility = ui.world ? 'hidden' : ''; // 대륙 지도에서는 전장용 알림을 가린다
     const gc = DD.gridCount(ui.draft ? ui.draft.grid : d.grid), no = (c) => d.gold < c.g || d.mat < c.m;
     const dr = ui.draft;
     const editSlot = slot('edit:1', `<b class="glyph">${ui.edit ? '✔' : '▦'}</b><em>${ui.edit ? '적용' : '길 편집'}</em><span class="cost">${gc.road}/${d.roadCap}</span>`, ui.edit ? `<b>적용하고 계속</b>${dr.err ? `<small class="bad">${dr.err}</small>` : '조건이 맞습니다'}` : `<b>길 편집</b>게임을 멈추고 길과 벽을 고친다<small>악마 경로 ${d.path.length}칸 · 길 ${gc.road}/${d.roadCap} · 벽 ${gc.wall}/${d.wallCap}</small>`, { on: ui.edit, key: 'E', dim: ui.edit && !!dr.err, cls: ui.edit ? '' : 'span2 short' });
     const hs = DD.HEART_SKILLS[d.race], he = Math.min(100, Math.floor(d.heartE || 0));
-    const pulseSlot = slot('pulse:1', `<img class="px ic" src="art/pulse_${d.race}.png" alt=""><em>심장 공명</em><span class="cost">${he >= 100 ? '준비!' : he + '%'}</span>`, `<b><img class="px ic" src="art/pulse_${d.race}.png" alt="">${hs.name}</b>${hs.desc}<small>악마 처치·심장 피격으로 충전 · P 또는 클릭 발동</small>`, { key: 'P', cls: 'span2 short' + (he >= 100 ? ' ready' : ''), dim: he < 100 });
+    const pulseSlot = slot('pulse:1', `<img class="px ic" src="art/pulse_${d.race}.png" alt=""><em>심장 공명</em><span class="cost">${he >= 100 ? '준비!' : he + '%'}</span>`, `<b><img class="px ic" src="art/pulse_${d.race}.png" alt="">${hs.name}</b>${hs.desc}<small>악마 처치·심장 피격으로 충전 · P⁠ 또는 클릭 발동</small>`, { key: 'P', cls: 'span2 short' + (he >= 100 ? ' ready' : ''), dim: he < 100 });
     let maze = editSlot + (ui.edit ? '' : pulseSlot);
     if (ui.edit) maze += [[1, '길 깔기', '악마가 걷는 칸을 만든다', 'Z'], [2, '벽 쌓기', '통과와 사격을 막는 칸', 'X'], [0, '지우기', '바닥으로 되돌린다 · 우클릭으로도 지운다', 'C']].map(([t, n, tip, key]) => slot('tool:' + t, `<b class="glyph">${['✕', '▤', '▣'][t]}</b><em>${n}</em>`, `<b>${n}</b>${tip}`, { on: ui.tool === t, key })).join('')
       + (d.blueprint ? slot('bp:1', `<b class="glyph">❖</b><em>청사진</em>`, '<b>청사진 적용</b>저장된 길·벽 설계를 현재 한도 안에서 이어 붙인다', {}) : '')
-      + slot('resetmaze:1', `<b class="glyph">↺</b><em>기본 길</em>`, '<b>기본 길</b>곧은 길로 되돌린다', {}) + slot('undo:1', `<b class="glyph">↶</b><em>되돌리기</em>`, '<b>되돌리기</b>마지막으로 칠한 것을 되돌린다 · Ctrl+Z', { key: '^Z', dim: !dr.hist.length }) + slot('editcancel:1', `<b class="glyph">✖</b><em>취소</em>`, '<b>취소</b>고친 것을 버리고 나간다', { key: 'Esc' });
+      + slot('resetmaze:1', `<b class="glyph">↺</b><em>기본 길</em>`, '<b>기본 길</b>처음 길로 되돌린다', {}) + slot('undo:1', `<b class="glyph">↶</b><em>되돌리기</em>`, '<b>되돌리기</b>마지막으로 칠한 것을 되돌린다 · Ctrl+Z', { key: '^Z', dim: !dr.hist.length }) + slot('editcancel:1', `<b class="glyph">✖</b><em>취소</em>`, '<b>취소</b>고친 것을 버리고 나간다', { key: 'Esc' });
     const units = R.units.map((u, i) => { const f = DD.reqFail(d, u), uc = DD.unitCost(d, u); return slot('summon:' + i, `<img class="px tier" src="${DD.icon('ui_tier' + u.tier)}" alt="">${icon(u.spr, 2)}${f ? '<span class="cost bad">잠김</span>' : cost(uc, d)}`, `<b>${u.name}</b>${ic('ui_coin')} ${uc.g}${uc.m ? ' ' + ic('ui_crate') + ' ' + uc.m : ''} · 보유 ${d.units.filter((x) => x.def === u && x.own === d.i).length}기<br>체력 ${u.hp} · 공격 ${u.atk} · 사거리 ${u.rng}${u.heal ? ' · 치유 ' + u.heal : ''}${u.splash ? ' · 범위' : ''}${u.pierce ? ' · 방어 관통' : ''}${u.shred ? ' · 방어 파쇄' : ''}${f ? `<small class="bad">${f}</small>` : ''}`, { dim: f || no(uc), key: UKEY[i], cls: f ? 'lock' : '' }); }).join('')
       + (ui.edit ? '' : slot('hero:1', `<em>영웅</em><span class="cost">${d.heroT <= 0 ? '준비!' : mmss(d.heroT)}</span>`, `<b>영웅 소환</b>${d.heroT <= 0 ? '누가 올지는 모른다' : '대기 ' + mmss(d.heroT)}`, { dim: d.heroT > 0, key: 'T', cls: 'mini' + (d.heroT <= 0 ? ' ready' : '') })
       + (() => { if (ui.edit) return ''; const mp = DD.mergePlan(d, [...ui.sel]), need = DD.mergeNeed(d.race);
         const one = (pick, key) => { const to = mp ? mp.opts[pick] : null, off = !to, mc = to ? DD.mergeCost(to, d.race, d.doc, d.mod.mergeMul) : null, blk = to ? DD.mergeBlock(d, to) : null;
-          return slot('merge:' + pick, `<em>승급</em><span class="cost">${off ? (pick ? '—' : need + '기 필요') : '→ ' + to.name}</span>`, `<b>승급${off ? '' : ' → ' + to.name}</b>${off ? '' : `${ic('ui_coin')} ${mc.g}${mc.m ? ' ' + ic('ui_crate') + ' ' + mc.m : ''}<br>`}같은 유닛 ${need}기를 한 단계 위 유닛 하나로 올린다<br>${off ? (mp ? '지금 합칠 유닛은 갈 길이 하나뿐이다' : '지금은 합칠 유닛이 없다') : `${mp.def.name} ${need}기 → <span class="gold">${to.name}</span>${to.pdesc ? `<br><span class="good">${to.pdesc}</span>` : ''}`}${blk ? `<small class="bad">${blk}</small>` : ''}<small>유닛을 골라 두면 그 종류를 올린다 · 각인과 처치 수는 물려받는다<br>서로 다른 유닛 둘을 고르고 C를 누르면 각인</small>`, { key, cls: 'short' + (!off && to.legend ? ' ready' : ''), dim: off || !!blk || no(mc) }); };
+          return slot('merge:' + pick, `<em>승급</em><span class="cost">${off ? (pick ? '—' : need + '기 필요') : '→ ' + to.name}</span>`, `<b>승급${off ? '' : ' → ' + to.name}</b>${off ? '' : `${ic('ui_coin')} ${mc.g}${mc.m ? ' ' + ic('ui_crate') + ' ' + mc.m : ''}<br>`}같은 유닛 ${need}기를 한 단계 위 유닛 하나로 올린다<br>${off ? (mp ? '지금 합칠 유닛은 갈 길이 하나뿐이다' : '지금은 합칠 유닛이 없다') : `${mp.def.name} ${need}기 → <span class="gold">${to.name}</span>${to.pdesc ? `<br><span class="good">${to.pdesc}</span>` : ''}`}${blk ? `<small class="bad">${blk}</small>` : ''}<small>유닛을 골라 두면 그 종류를 올린다 · 각인과 처치 수는 물려받는다<br>서로 다른 유닛 둘을 고르고 C⁠를 누르면 각인</small>`, { key, cls: 'short' + (!off && to.legend ? ' ready' : ''), dim: off || !!blk || no(mc) }); };
         const hs = d.units.filter((u) => u.hero && u.own === d.i), hn = hs.length, selHs = hs.filter((u) => ui.sel.has(u.id));
         const tgtHs = selHs.length ? selHs : hs, sk = tgtHs.some((u) => (u.skCd || 0) <= 0);
         const nextCd = tgtHs.length ? Math.min(...tgtHs.map((u) => u.skCd || 0)) : 0;
@@ -336,7 +347,7 @@
         const skill = slot('skill:1', `<em>기술</em><span class="cost">${!hn ? '—' : sk ? '준비!' : mmss(nextCd)}</span>`, `<b>영웅 기술</b>고른 영웅(없으면 전원)이 기술을 쓴다 · 대기 ${DD.SKILL_CD}초<br><span class="gold">${R.name} · ${hrs.name}</span> — ${hrs.desc}<small>${Object.keys(DD.HERO_SKILL).map((r) => `${DD.HERO_ROLES[r].label} · ${DD.HERO_SKILL[r].name} — ${DD.HERO_SKILL[r].desc}`).join('<br>')}</small>`, { key: 'X', cls: 'mini' + (sk ? ' ready' : ''), dim: !sk });
         const allySlot = d.allyRace ? slot('allycall:1', `<em>동맹 · ${DD.RACES[d.allyRace].name}</em><span class="cost">${d.allyCd <= 0 ? '준비!' : mmss(d.allyCd)}</span>`, `<b>${DD.RACES[d.allyRace].name} 원정대</b>${DD.RACES[d.allyRace].units[0].name}·${DD.RACES[d.allyRace].units[1].name} 정예 소환 (각인 가능)`, { key: 'K', cls: 'allybtn' + (d.allyCd <= 0 ? ' ready' : ''), dim: d.allyCd > 0 }) : '';
         return one(0, 'B') + skill + one(1, 'V') + allySlot; })());
-    const bslots = R.blds.map((b, i) => { const c = DD.bldCost(d, b), have = d.bc[b.id] || 0, blocked = d.noWall && b.kind === 'wall', full = blocked || have >= DD.bldMax(b, d.race, d.doc); const bImg = b.spr === 'trap_push' ? '<img class="px" src="art/trap_push_0.png" style="width:48px;height:48px" alt="">' : b.kind === 'trap' ? icon(b.spr, 2) : icon(b.spr + '@' + d.race, 2); return slot('build:' + i, `${bImg}${blocked ? '<span class="cost bad">금지</span>' : full ? '<span class="cost">최대</span>' : cost(c, d)}`, `<b>${b.name}</b>${ic('ui_coin')} ${c.g}${c.m ? ' ' + ic('ui_crate') + ' ' + c.m : ''} · 보유 ${have}/${blocked ? 0 : DD.bldMax(b, d.race, d.doc)}<br>${b.desc}${b.atk ? `<br>공격 ${b.atk} · 사거리 ${b.rng} · 간격 ${b.as}초${b.splash ? ' · 범위' : ''}` : ''}<small>${b.kind === 'wall' ? '길 위에만 세운다 · 악마를 붙잡아 둔다 · 골라서 U로 강화' : b.kind === 'trap' ? '길 위에 깐다 · 악마는 부수지 못한다 · 골라서 U로 강화' : b.kind === 'tower' ? '바닥에 세운다 · 골라서 U로 강화' : b.size === 2 ? '바닥 2×2칸에 세운다' : '바닥에 세운다'}</small>`, { dim: full || no(c), on: ui.build === i, key: BKEY[i] }); });
+    const bslots = R.blds.map((b, i) => { const c = DD.bldCost(d, b), have = d.bc[b.id] || 0, blocked = d.noWall && b.kind === 'wall', full = blocked || have >= DD.bldMax(b, d.race, d.doc); const bImg = b.spr === 'trap_push' ? '<img class="px" src="art/trap_push_0.png" style="width:48px;height:48px" alt="">' : b.kind === 'trap' ? icon(b.spr, 2) : icon(b.spr + '@' + d.race, 2); return slot('build:' + i, `${bImg}${blocked ? '<span class="cost bad">금지</span>' : full ? '<span class="cost">최대</span>' : cost(c, d)}`, `<b>${b.name}</b>${ic('ui_coin')} ${c.g}${c.m ? ' ' + ic('ui_crate') + ' ' + c.m : ''} · 보유 ${have}/${blocked ? 0 : DD.bldMax(b, d.race, d.doc)}<br>${b.desc}${b.atk ? `<br>공격 ${b.atk} · 사거리 ${b.rng} · 간격 ${b.as}초${b.splash ? ' · 범위' : ''}` : ''}<small>${b.kind === 'wall' ? '길 위에만 세운다 · 악마를 붙잡아 둔다 · 골라서 U⁠로 강화' : b.kind === 'trap' ? '길 위에 깐다 · 악마는 부수지 못한다 · 골라서 U⁠로 강화' : b.kind === 'tower' ? '바닥에 세운다 · 골라서 U⁠로 강화' : b.size === 2 ? '바닥 2×2칸에 세운다' : '바닥에 세운다'}</small>`, { dim: full || no(c), on: ui.build === i, key: BKEY[i] }); });
     const blds = bslots.filter((x, i) => i !== 3 && i < 5).join('');
     maze = bslots[3] + bslots[5] + bslots[6] + bslots[7] + maze;
     const ac = DD.upCost(d, 'altar'), ap = DD.ALTAR[d.altarLv - 1].p;
@@ -365,14 +376,14 @@
     if (ui.world) info = '<b>지도</b> · 요새를 누르면 들어간다';
     else if (ui.view !== G.human) info = `<b>${G.dungeons[ui.view].R.name}</b> 관전 중`;
     else if (ui.rally) info = `<b>${ui.rally === 'H' ? '영웅 제단' : '소환소'}</b> · 새로 오는 ${ui.rally === 'H' ? '영웅' : '유닛'}이 모일 자리를 클릭 <button data-a="rallyclear:${ui.rally}">기본 배치로</button>`;
-    else if (ui.edit) info = `<b>길 편집 · 게임 멈춤</b> · ${['지우기', '길 깔기', '벽 쌓기'][ui.tool]} · 악마 경로 <b class="${dr.path.length > d.path.length ? 'good' : dr.path.length < d.path.length ? 'bad' : ''}">${dr.path.length}칸</b>(지금 ${d.path.length}) · 길 ${gc.road}/${d.roadCap} 벽 ${gc.wall}/${d.wallCap} · ${ui.draft.err ? `<span class="bad">✘ ${ui.draft.err}</span>` : '<span class="good">✔ E로 적용</span>'}`;
+    else if (ui.edit) info = `<b>길 편집 · 게임 멈춤</b> · ${['지우기', '길 깔기', '벽 쌓기'][ui.tool]} · 악마 경로 <b class="${dr.path.length > d.path.length ? 'good' : dr.path.length < d.path.length ? 'bad' : ''}">${dr.path.length}칸</b>(지금 ${d.path.length}) · 길 ${gc.road}/${d.roadCap} 벽 ${gc.wall}/${d.wallCap} · ${ui.draft.err ? `<span class="bad">✘ ${ui.draft.err}</span>` : '<span class="good">✔ E⁠로 적용</span>'}${dr.cuts && dr.cuts.length ? ` · <span class="bad">⚠ 지름길 ${dr.cuts.length}곳</span>` : ''}`;
     else if (ui.build >= 0) info = `<b>${R.blds[ui.build].name}</b> · <span class="good">초록 칸</span>${['wall', 'trap'].includes(R.blds[ui.build].kind) ? '(길 위)' : '(바닥)'}을 클릭 · Shift 연속 · 우클릭 취소`;
     else if (ui.sel.size) {
       const us = d.units.filter((u) => ui.sel.has(u.id)), names = {};
       us.forEach((u) => { const n = (u.hero ? `[${DD.GRADES[u.hero.grade].id}] ` : '') + u.def.name; names[n] = (names[n] || 0) + 1; });
       info = Object.keys(names).map((n) => `${n} ×${names[n]}`).join(' · ');
       if (us.length === 1) info += ` · ♥ ${Math.ceil(us[0].hp)}/${Math.ceil(us[0].mhp)} · 처치 ${us[0].kills}`;
-      info += ` <button class="${us.every((u) => u.hold) ? 'on' : ''}" data-a="hold:1">위치 고수 · Z</button>`;
+      info += ` <button class="${us.every((u) => u.hold) ? 'on' : ''}" data-a="hold:1">위치 고수 · Z⁠</button>`;
       { const ip = DD.imprintPlan(d, [...ui.sel]); if (!ip.err) { const ncb = DD.sigCombo((ip.base.sig || []).concat(ip.sig)); info += ` <button data-a="imprint:1">각인 · ${ip.mat.def.name} → ${ip.base.def.name} <span class="gold">${DD.SIGS[ip.sig].name}${ncb ? ' (' + ncb.name + ')' : ''}</span> · C</button>`; } }
       if (us.some((u) => !u.hero && u.own === d.i)) info += ` <button data-a="dismiss:1">해산 (30% 환급)</button>`;
       G.dungeons.forEach((x) => { if (x.i !== d.i && x.alive) info += ` <button data-a="support:${x.i}">→ ${x.R.name}</button>`; });
@@ -384,7 +395,7 @@
         const upBtns = !uc ? (canUp ? ' <span class="gold">최대 강화</span>' : '')
           : b.def.kind === 'tower' && lv === 2 ? DD.TOWER_SPECS[d.race].map((sp, si) => ` <button class="${pickOn ? 'on' : ''}" data-a="upb:${b.id}:${si}" data-tip="<b>Lv.3 특화 · <img class=&quot;px ic&quot; src=&quot;art/spec_${sp.id}.png&quot; alt=&quot;&quot;>${sp.name}</b>${sp.desc}" ${dim}>${pickOn ? `<kbd>${si + 1}</kbd> ` : ''}<img class="px ic" src="art/spec_${sp.id}.png" alt="">${sp.name} · ${ic('ui_coin')}${uc.g}${uc.m ? ' ' + ic('ui_crate') + uc.m : ''}</button>`).join('')
           : ` <button data-a="upb:${b.id}" ${dim}>강화 Lv.${lv + 1} · ${ic('ui_coin')}${uc.g}${uc.m ? ' ' + ic('ui_crate') + uc.m : ''} · U</button>`;
-        info = `<b>${b.spec ? `<img class="px ic" src="art/spec_${b.spec.id}.png" alt="">` : ''}${b.spec ? b.spec.name : b.def.name}${canUp ? ' Lv.' + lv : ''}</b>${b.sealT > 0 ? ` <span class="bad">봉인 ${Math.ceil(b.sealT)}초 (X/P 해제)</span>` : ''}${b.def.kind === 'trap' ? '' : ` · ♥ ${Math.ceil(b.hp)}/${Math.ceil(b.mhp)}`} · ${b.spec ? b.spec.desc : b.def.desc}`
+        info = `<b>${b.spec ? `<img class="px ic" src="art/spec_${b.spec.id}.png" alt="">` : ''}${b.spec ? b.spec.name : b.def.name}${canUp ? ' Lv.' + lv : ''}</b>${b.sealT > 0 ? ` <span class="bad">봉인 ${Math.ceil(b.sealT)}초 (X⁠/P⁠ 해제)</span>` : ''}${b.def.kind === 'trap' ? '' : ` · ♥ ${Math.ceil(b.hp)}/${Math.ceil(b.mhp)}`} · ${b.spec ? b.spec.desc : b.def.desc}`
           + (b.def.kind === 'tower' ? ` <button data-a="tmode:${b.id}">표적 · ${DD.TARGET_MODES[b.tmode || 0].name}</button>` : '')
           + upBtns
           + ` <button data-a="sell:${b.id}">철거 (50% 환급) · Del</button>`; }
@@ -461,7 +472,7 @@
     else if (k === 'tool') ui.tool = +v;
     else if (k === 'undo') undoEdit();
     else if (k === 'bp') { const res = DD.blueprintApply(me(), ui.draft.grid); if (res && res.added) { pushHist(); ui.draft.grid = res.grid; draftSync(); toast(`청사진 ${res.added}칸 적용`, 'good'); } else toast('추가할 청사진 칸이 없습니다', 'info'); }
-    else if (k === 'resetmaze') { pushHist(); const d = me(), def = DD.defaultGrid(d.ents.length); for (let n = 0; n < def.length; n++) if (!d.occ[n]) ui.draft.grid[n] = def[n]; draftSync(); } // 건물 아래 칸은 그대로 둔다
+    else if (k === 'resetmaze') { pushHist(); const d = me(), def = DD.defaultGrid(d.ents.length, G.tutorial); for (let n = 0; n < def.length; n++) if (!d.occ[n]) ui.draft.grid[n] = def[n]; draftSync(); } // 건물 아래 칸은 그대로 둔다
     else if (k === 'summon') act({ a: 'summon', u: +v });
     else if (k === 'build') { if (applyEdit()) { ui.build = ui.build === +v ? -1 : +v; ui.ghost = null; ui.sel.clear(); ui.specPick = null; } }
     else if (k === 'up') act({ a: 'up', k: v });
@@ -491,7 +502,7 @@
   const pos = (ev) => { const r = cv.getBoundingClientRect(); return { x: ((ev.clientX - r.left) / r.width) * C.W, y: ((ev.clientY - r.top) / r.height) * C.H }; };
   let hudT = 0, veilT = 0;
   // 길 편집: 들어가면 게임이 멈추고, 초안을 자유롭게 고친 뒤 조건이 맞아야 적용되고 다시 흐른다
-  function draftSync() { const dr = ui.draft, info = DD.gridPath(dr.grid, me().ents); dr.path = info.path; dr.paths = info.paths; dr.dist = info.dist; dr.err = DD.gridErr(me(), dr.grid); dr.ver++; lastHtml = {}; }
+  function draftSync() { const dr = ui.draft, info = DD.gridPath(dr.grid, me().ents); dr.path = info.path; dr.paths = info.paths; dr.dist = info.dist; dr.err = DD.gridErr(me(), dr.grid); dr.cuts = DD.shortcuts(dr.grid, dr.dist); dr.ver++; lastHtml = {}; }
   function enterEdit() {
     if (ui.edit || ui.world || ui.view !== G.human) return;
     ui.rally = null; ui.build = -1; ui.ghost = null; ui.sel.clear(); ui.selB = null;
@@ -667,7 +678,7 @@
       else if (e.t === 'imprint' && e.d === G.human) { DD.Audio.play('imprint'); toast(`각인 · ${DD.SIGS[e.sig].name} ${e.name} — ${DD.SIGS[e.sig].desc}`, 'good'); if (e.combo) toast(`공명 발동 · ${e.combo.name} — ${e.combo.desc}`, 'good'); }
       else if (e.t === 'bossDead' && e.d === ui.view) { ui.hitstop = 0.16; ui.shake = 0.6; }
       else if (e.t === 'bossInterrupt' && e.d === ui.view) { ui.hitstop = Math.max(ui.hitstop, 0.06); toast('군주 시전 차단!', 'good'); DD.Audio.play('interrupt'); }
-      else if (e.t === 'bossPhase' && e.d === ui.view) { ui.hitstop = Math.max(ui.hitstop, 0.1); ui.shake = 0.45; toast(e.sealed ? `군주 광폭! 탑 ${e.sealed}기 봉인 (X·P로 해제)` : '군주 2페이즈 돌입!', 'bad'); }
+      else if (e.t === 'bossPhase' && e.d === ui.view) { ui.hitstop = Math.max(ui.hitstop, 0.1); ui.shake = 0.45; toast(e.sealed ? `군주 광폭! 탑 ${e.sealed}기 봉인 (X⁠·P⁠로 해제)` : '군주 2페이즈 돌입!', 'bad'); }
       else if (e.t === 'spec' && e.d === G.human) { ui.shake = 0.25; toast(`타워 특화 · ${e.name}`, 'good'); }
       else if (e.t === 'pulse' && e.d === G.human) { ui.hitstop = Math.max(ui.hitstop, 0.08); ui.shake = 0.5; banner(DD.HEART_SKILLS[e.race].name, DD.HEART_SKILLS[e.race].desc); }
       else if (e.t === 'skill' && e.d === G.human) { ui.shake = Math.max(ui.shake || 0, 0.22); }
@@ -690,7 +701,7 @@
       else if (e.t === 'support') toast(`${who(e.d)} → ${who(e.to)} 유닛 ${e.n}기 지원`);
       else if (e.t === 'called' && e.bonus) { toast(`웨이브를 앞당겼다 · 보너스 ●${e.bonus}`, 'good'); DD.Audio.play('coin'); }
       if (e.t === 'wave' && !ui.seenElite && me().queue.some((q) => q.elite)) { ui.seenElite = true; toast('우두머리 악마가 섞여 온다 · 크고 단단하지만 골드를 다섯 배 흘린다', 'info'); }
-      if (e.t === 'wave') for (const t of new Set(DD.waveList(e.w))) if (!ui.seenD.has(t)) { ui.seenD.add(t); if (e.w > 1) { toast(`새 악마 · ${DD.DEMONS[t].name} — ${DD.DEMONS[t].desc}`, 'info'); setTimeout(() => DD.Audio.play('alert'), 1300); } } // 웨이브 뿔피리 뒤에
+      if (e.t === 'wave') for (const t of new Set(DD.waveList(e.w, G.tutorial ? null : G.st.id))) if (!ui.seenD.has(t)) { ui.seenD.add(t); if (e.w > 1) { toast(`새 악마 · ${DD.DEMONS[t].name} — ${DD.DEMONS[t].desc}`, 'info'); setTimeout(() => DD.Audio.play('alert'), 1300); } } // 웨이브 뿔피리 뒤에
     }
     { // 군주가 내 요새에 있으면 군주 곡, 사라지면 맵 곡을 멈췄던 자리부터
       const want = me().demons.some((e) => e.def.spr === 'd_boss' && e.hp > 0) ? 'boss' : G.st.id;
@@ -698,11 +709,11 @@
     }
     { // 내 요새 알림: 영웅 소환 준비, 웨이브 격퇴
       const d = me(), hr = d.alive && d.heroT <= 0, busy = !!(d.demons.length || d.queue.length);
-      if (hr && !ui.heroReady) { toast('영웅 소환 준비 · T', 'good'); DD.Audio.play('ready'); }
+      if (hr && !ui.heroReady) { toast('영웅 소환 준비 · T⁠', 'good'); DD.Audio.play('ready'); }
       const low = d.alive && d.heart.hp < d.heart.mhp * 0.3;
       if (low && !ui.low) { toast('심장이 위험합니다! 병력을 심장 앞으로', 'bad'); DD.Audio.play('alarm'); }
       ui.low = low;
-      if (ui.busy && !busy && d.alive && !G.over) { toast(`웨이브 ${G.wave} 격퇴${DD.canCall(G) ? ` · N으로 다음 웨이브 (+●${DD.callBonus(G)})` : ''}`, 'good'); DD.Audio.play('clear'); }
+      if (ui.busy && !busy && d.alive && !G.over) { toast(`웨이브 ${G.wave} 격퇴${DD.canCall(G) ? ` · N⁠으로 다음 웨이브 (+●${DD.callBonus(G)})` : ''}`, 'good'); DD.Audio.play('clear'); }
       ui.heroReady = hr; ui.busy = busy;
     }
     // 보고 있는 요새에서 이번 프레임에 난 소리만 낸다
@@ -725,13 +736,14 @@
       Object.assign(save.codex[k], d.codex[k]);
     }
   }
+  const num = (v) => Math.round(v).toLocaleString('en-US'); // 큰 수는 세 자리마다 쉼표
   function dmgHtml(d, showEmpty) {
     const s = d.stats; if (!s) return '';
     const rows = [['유닛', s.units], ['방어탑', s.towers], ['영웅', s.heroes], ['함정', s.traps]].filter((r) => r[1] > 0);
     const tot = rows.reduce((a, r) => a + r[1], 0);
     if (!tot) return showEmpty ? '<div class="dmgbars"><h3>피해 기여도</h3><div class="dpsempty">아직 기록된 피해가 없습니다</div></div>' : '';
     const top = Object.entries(s.top || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    return `<div class="dmgbars"><h3>피해 기여도</h3>${rows.map(([n, v]) => `<div class="dmgrow"><span>${n}</span><i><i style="width:${Math.round((v / tot) * 100)}%"></i></i><span>${Math.round(v)} (${Math.round((v / tot) * 100)}%)</span></div>`).join('')}${top.length ? `<div class="dmgtop">최다 기여 · ${top.map(([n, v]) => `${n} ${Math.round(v)}`).join(' / ')}</div>` : ''}</div>`;
+    return `<div class="dmgbars"><h3>피해 기여도</h3>${rows.map(([n, v]) => `<div class="dmgrow"><span>${n}</span><i><i style="width:${Math.round((v / tot) * 100)}%"></i></i><span>${num(v)} (${Math.round((v / tot) * 100)}%)</span></div>`).join('')}${top.length ? `<div class="dmgtop">최다 기여 · ${top.map(([n, v]) => `${n} ${num(v)}`).join(' / ')}</div>` : ''}</div>`;
   }
   function chronHtml(d) {
     if (G.tutorial) return '';
@@ -787,15 +799,16 @@
     dlg = null; drawDlg(); setGoal('');
     const nextOk = !G.tutorial && G.win && G.stage < 5 && rs.stage > G.stage && !DD.DEMO;
     const tipL = !G.win && !G.tutorial ? DD.TIPS_LOSE[Math.floor(Math.random() * DD.TIPS_LOSE.length)] : '';
-    $('#result').innerHTML = `<div><img class="px resart" src="art/${G.win ? 'victory' : 'defeat'}.webp" alt=""><h1 class="${G.win ? 'good' : 'bad'}">${G.win ? '승리' : '패배'}</h1>
+    // 왼쪽: 그림·결과·기록, 오른쪽: 피해 기여도·보상, 아래: 버튼(스크롤 없이 늘 보인다)
+    $('#result').innerHTML = `<div class="res2"><div class="rl"><img class="px resart" src="art/${G.win ? 'victory' : 'defeat'}.webp" alt=""><h1 class="${G.win ? 'good' : 'bad'}">${G.win ? '승리' : '패배'}</h1>
       <p>${d.R.name} · ${G.st.name}${G.tutorial ? '' : ' · ' + G.D.name}</p>${recLine}
       <div class="stats"><span><b>${d.wavesCleared}/${C.WAVES}</b>웨이브</span><span><b>${d.kills}</b>처치</span><span><b>${mmss(G.t)}</b>시간</span>
-        <span><b>${d.nSum}</b>소환</span><span><b>${d.heroN}</b>영웅</span><span><b>${d.alive ? pct(d.heart.hp / d.heart.mhp) + '%' : '함락'}</b>심장</span></div>
-      ${dmgHtml(d)}
+        <span><b>${d.nSum}</b>소환</span><span><b>${d.heroN}</b>영웅</span><span><b>${d.alive ? pct(d.heart.hp / d.heart.mhp) + '%' : '함락'}</b>심장</span></div></div>
+      <div class="rr">${dmgHtml(d)}
       ${chronHtml(d)}
-      <p class="gold">${ic('ui_shard')} 영혼석 +${sh}${sh && !G.tutorial ? ` (보유 ${rs.shards})` : ''}</p>${achLine}${unlocked}${tipL ? `<p class="tip">팁 · ${tipL}</p>` : ''}
-      ${isFinalWin ? '<button id="watchEnd" class="on">엔딩 보기</button> ' : ''}${nextOk ? '<button id="next2" class="on">다음 스테이지 ▸</button> ' : ''}${tut || G.tutorial ? '' : `<button id="again" class="${nextOk || isFinalWin ? '' : 'on'}">다시 도전</button> `}<button id="back">${tut ? '종족 선택' : '돌아가기'}</button>
-      <small>Enter · ${nextOk ? '다음 스테이지' : tut || G.tutorial ? '종족 선택' : '다시 도전'}</small></div>`;
+      <p class="gold">${ic('ui_shard')} 영혼석 +${sh}${sh && !G.tutorial ? ` (보유 ${rs.shards})` : ''}</p>${achLine}${unlocked}${tipL ? `<p class="tip">팁 · ${tipL}</p>` : ''}</div>
+      <div class="rf">${isFinalWin ? '<button id="watchEnd" class="on">엔딩 보기</button> ' : ''}${nextOk ? '<button id="next2" class="on">다음 스테이지 ▸</button> ' : ''}${tut || G.tutorial ? '' : `<button id="again" class="${nextOk || isFinalWin ? '' : 'on'}">다시 도전</button> `}<button id="back">${tut ? '종족 선택' : '돌아가기'}</button>
+      <small>Enter · ${nextOk ? '다음 스테이지' : tut || G.tutorial ? '종족 선택' : '다시 도전'}</small></div></div>`;
     if (firstEnding) { $('#game').hidden = true; showEnding(() => { $('#result').hidden = false; }); }
     else $('#result').hidden = false;
     if ($('#watchEnd')) $('#watchEnd').onclick = () => { $('#result').hidden = true; $('#game').hidden = true; showEnding(() => { $('#result').hidden = false; }); };
@@ -923,7 +936,7 @@
       const cell = ([a, name]) => `<div class="krow"><span>${name}</span><button class="${keyWait === a ? 'on' : ''} ${keyOf(a) !== a ? 'chg' : ''}" data-key="${a}" data-no-i18n>${keyWait === a ? '…' : keyLbl(a)}</button></div>`;
       el.innerHTML = `<div class="box wide"><h2>조작 키 설정</h2><p class="hint">${keyMsg ? `<span class="bad">${keyMsg}</span>` : keyWait ? '바꿀 자판을 누르세요 · Esc 취소' : '바꿀 칸을 누른 뒤 새 자판을 누르세요 · 이미 쓰는 자판이면 서로 맞바꿉니다'}</p>
         <div class="kgrid">${KEYACTS.map(cell).join('')}</div>
-        <p class="hint dim">Space 일시정지 · 1 2 3 배속 · F1~F3 부대 · Tab 지도 · Esc는 바꿀 수 없습니다. 설명 글 속 자판 이름은 기본값으로 나옵니다.</p>
+        <p class="hint dim">Space 일시정지 · 1 2 3 배속 · F1~F3 부대 · Tab 지도 · Esc는 바꿀 수 없습니다.</p>
         <div class="acts"><button data-o="keyreset">기본값으로</button><button class="close" data-o="back">뒤로 · Esc</button></div></div>`;
       return;
     }
@@ -946,6 +959,7 @@
       <label class="vol"><span>전투 숫자</span><button class="${o.nums !== false ? 'on' : ''}" data-o="nums">${o.nums !== false ? '켜짐' : '꺼짐'}</button></label>
       <div class="vol"><span>언어</span><span class="langs">${langRow()}</span></div>
       <div class="vol"><span>화면</span><span class="langs"><button class="${isFs ? 'on' : ''}" data-o="fs">전체 화면</button>${sizes}</span></div>
+      ${DESK ? `<label class="vol"><span>창 밖에서 멈춤</span><button class="${o.bgPause !== false ? 'on' : ''}" data-o="bgpause">${o.bgPause !== false ? '켜짐' : '꺼짐'}</button></label>` : ''}
       <div class="vol"><span>조작</span><span class="langs"><button data-o="keys">조작 키 설정</button></span></div>
       <div class="vol"><span>저장</span><span class="langs"><button data-o="reset">처음부터 다시</button><button data-o="credits">제작 정보</button></span></div>
       <button class="close" data-o="close">닫기 · Esc</button></div>`;
@@ -976,6 +990,7 @@
     if (b.dataset.o === 'flash') { save.opt.flash = !save.opt.flash; if (ui) ui.flash = save.opt.flash; persist(); drawSettings(); }
     else if (b.dataset.o === 'sharp') { save.opt.sharp = !(save.opt.sharp !== false); persist(); resize(); drawSettings(); }
     else if (b.dataset.o === 'nums') { save.opt.nums = !(save.opt.nums !== false); if (ui) ui.nums = save.opt.nums; persist(); drawSettings(); }
+    else if (b.dataset.o === 'bgpause') { save.opt.bgPause = !(save.opt.bgPause !== false); persist(); drawSettings(); }
     else if (b.dataset.o === 'close') closeSettings();
     else if (b.dataset.o === 'fs') {
       if (DESK && DESK.toggleFullscreen) DESK.toggleFullscreen().then(drawSettings, () => {});

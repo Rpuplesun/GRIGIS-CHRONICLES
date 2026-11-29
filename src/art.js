@@ -26,7 +26,18 @@
   DD.lmImg = (id) => lmImgs[id] || null;
   const BIDX = { b_unlock1: 0, b_unlock2: 1, b_tower: 2, b_wall: 3, b_special: 4 };
   const keyOf = (id) => { if (id.indexOf('@') < 0) return id; const [s, r] = id.split('@'); return 'b_' + r + '_' + BIDX[s]; };
-  DD.frames = (id) => (id === 'trap_push' ? [[0, 0, 24, 24, 12], [0, 0, 24, 24, 12]] : id === 'd_wyvern' ? [[0, 0, 28, 28, 14], [0, 0, 28, 28, 14]] : A.frames[keyOf(id)] || A.frames.t_void);
+  // 색을 입힌 변종: 'd_brute~ember'처럼 ~ 뒤에 색 이름을 붙이면 원본 프레임에 그 색을 곱해 그린다(땅별 고유 악마)
+  // 값은 (r, g, b) → [r, g, b]. 원본과 색상이 겹치는 것(임프·지옥견)은 채널을 섞어 색상 자체를 돌린다
+  const VARIANT = {
+    sapper: (r, g, b) => [r * 1.15, r * 0.78 + g * 0.3, b * 0.25], // 누런 주황
+    ember: (r, g, b) => [r * 1.35, g * 0.7, b * 0.35],
+    stalker: (r, g, b) => [r * 0.95 + 20, r * 0.8 + g * 0.2 + 10, r * 0.55 + b * 0.2], // 바랜 뼈색
+    shaman: (r, g, b) => [r * 0.6, g * 1.25, b * 0.6],
+    tide: (r, g, b) => [r * 0.5, g * 0.95, b * 1.4],
+    knight: (r, g, b) => [r * 0.55, g * 0.5, b * 0.8],
+  };
+  const baseOf = (id) => { const i = id.indexOf('~'); return i < 0 ? id : id.slice(0, i); };
+  DD.frames = (id0) => { const id = baseOf(id0); return (id === 'trap_push' ? [[0, 0, 24, 24, 12], [0, 0, 24, 24, 12]] : id === 'd_wyvern' ? [[0, 0, 28, 28, 14], [0, 0, 28, 28, 14]] : A.frames[keyOf(id)] || A.frames.t_void); };
   const cache = {};
   function makePushTrap(i, mode) {
     const c = document.createElement('canvas'); c.width = 24; c.height = 24;
@@ -58,6 +69,12 @@
       c.ax = sz >> 1;
       return (cache[k] = c);
     }
+    if (id.indexOf('~') > 0) { // 변종: 원본 프레임을 복사해 색을 곱한다(흰 실루엣은 그대로)
+      const src = DD.frame(baseOf(id), i, mode), c = document.createElement('canvas'), x = c.getContext('2d'), t = VARIANT[id.slice(id.indexOf('~') + 1)];
+      c.width = src.width; c.height = src.height; x.drawImage(src, 0, 0); c.ax = src.ax;
+      if (t && !(mode & 2)) { const im = x.getImageData(0, 0, c.width, c.height), p = im.data; for (let k2 = 0; k2 < p.length; k2 += 4) { if (!p[k2 + 3]) continue; const v = t(p[k2], p[k2 + 1], p[k2 + 2]); for (let j = 0; j < 3; j++) p[k2 + j] = Math.max(0, Math.min(255, v[j])); } x.putImageData(im, 0, 0); }
+      return (cache[k] = c);
+    }
     const fr = DD.frames(id), f = fr[Math.min(i, fr.length - 1)], c = document.createElement('canvas'), x = c.getContext('2d');
     c.width = f[2]; c.height = f[3];
     if (mode & 1) { x.translate(f[2], 0); x.scale(-1, 1); }
@@ -73,7 +90,9 @@
     return c;
   };
   const icons = {};
-  DD.icon = (id) => icons[id] || (icons[id] = DD.frame(id, 0, 0).toDataURL());
+  // 낱장 PNG로 불러온 그림(심연 비룡)은 파일 주소를 그대로 쓴다: file://(Electron·로컬 실행)에서는 그 그림을 그린 캔버스가 오염되어 toDataURL이 막힌다
+  const FILE_ICON = { d_wyvern: 'art/d_wyvern_0.png' };
+  DD.icon = (id) => FILE_ICON[id] || icons[id] || (icons[id] = DD.frame(id, 0, 0).toDataURL());
   // 스테이지 색조를 입힌 타일
   const TINT = { cave: [1, 1, 1.06], fire: [1.3, 0.78, 0.74], water: [0.72, 0.96, 1.3], forest: [0.78, 1.12, 0.82], wild: [1.18, 0.98, 0.72], abyss: [1.08, 0.74, 1.26] };
   const BASE = { floor: [0.5, 0.5, 0.72], road: [1.32, 1.2, 1.02], wall: [0.98, 0.96, 1.1], void: [0.6, 0.55, 0.8] }; // 바닥은 어둡고 차갑게, 길은 밝고 따뜻하게
