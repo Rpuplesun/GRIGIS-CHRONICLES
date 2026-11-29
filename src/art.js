@@ -26,7 +26,7 @@
   DD.lmImg = (id) => lmImgs[id] || null;
   const BIDX = { b_unlock1: 0, b_unlock2: 1, b_tower: 2, b_wall: 3, b_special: 4 };
   const keyOf = (id) => { if (id.indexOf('@') < 0) return id; const [s, r] = id.split('@'); return 'b_' + r + '_' + BIDX[s]; };
-  // 색을 입힌 변종: 'd_brute~ember'처럼 ~ 뒤에 색 이름을 붙이면 원본 프레임에 그 색을 곱해 그린다(땅별 고유 악마)
+  // 색을 입힌 변종: 'd_brute~ember'처럼 ~ 뒤에 색 이름을 붙이면 원본 프레임에 색을 입혀 그린다. 땅별 고유 악마는 이제 전용 그림(d_sapper 등)을 쓰므로 지금은 쓰는 곳이 없다(새 악마의 임시 그림용)
   // 값은 (r, g, b) → [r, g, b]. 원본과 색상이 겹치는 것(임프·지옥견)은 채널을 섞어 색상 자체를 돌린다
   const VARIANT = {
     sapper: (r, g, b) => [r * 1.15, r * 0.78 + g * 0.3, b * 0.25], // 누런 주황

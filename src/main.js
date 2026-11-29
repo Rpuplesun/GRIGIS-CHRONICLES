@@ -11,7 +11,10 @@
     if (DESK && !deskRaw && lsRaw && save && save.races) DESK.writeSave(lsRaw);
   } catch (e) { /* 저장 불가 환경 */ }
   if (!save || !save.races) save = { races: {} };
-  DD.RACE_IDS.forEach((r) => (save.races[r] = save.races[r] || { shards: 0, meta: {}, stage: 0 }));
+  DD.RACE_IDS.forEach((r) => (save.races[r] = save.races[r] || { meta: {}, stage: 0 }));
+  // 영혼석은 모든 종족이 함께 쓴다(강화 레벨은 종족마다 따로). 예전 저장은 종족별 영혼석을 한데 합친다
+  if (!save.shardsShared) { save.shards = DD.RACE_IDS.reduce((n, r) => n + (+save.races[r].shards || 0), 0); save.shardsShared = 1; }
+  DD.RACE_IDS.forEach((r) => { const rs = save.races[r]; delete rs.shards; Object.defineProperty(rs, 'shards', { get: () => save.shards || 0, set: (v) => { save.shards = v; }, enumerable: false, configurable: true }); });
   save.seen = save.seen || {};
   save.ach = save.ach || {};
   save.codex = save.codex || { demons: {}, bosses: {}, heroes: {}, legends: {} };
@@ -62,7 +65,7 @@
         <div class="cards">${DD.RACE_IDS.map((id) => { const r = DD.RACES[id]; return `
         <button class="card ${menu.race === id ? 'on' : ''}" data-m="race:${id}">
           <div class="icons">${r.units.map((u) => icon(u.spr, 3)).join('')}</div>
-          <b class="rname"><img class="px crest" src="art/crest_${id}.png" alt="">${r.name}</b><small>${r.trait}</small><small class="gold">${ic('ui_shard')} ${save.races[id].shards} · 스테이지 ${save.races[id].stage + 1}</small>
+          <b class="rname"><img class="px crest" src="art/crest_${id}.png" alt="">${r.name}</b><small>${r.trait}</small><small class="gold">스테이지 ${save.races[id].stage + 1}</small>
         </button>`; }).join('')}</div>
         ${(() => {
           const docs = DD.DOCTRINES[menu.race], di = advOn ? (menu.doctrines[menu.race] || 0) : 0;
@@ -705,6 +708,7 @@
     }
     { // 군주가 내 요새에 있으면 군주 곡, 사라지면 맵 곡을 멈췄던 자리부터
       const want = me().demons.some((e) => e.def.spr === 'd_boss' && e.hp > 0) ? 'boss' : G.st.id;
+      DD.Music.intensity(G.over || G.tutorial ? 0 : G.wave >= 16 ? 2 : G.wave >= 11 ? 1 : 0);
       if (want !== ui.music && !G.over) { ui.music = want; DD.Music.play(want, { fade: want === 'boss' ? 0.6 : 2, resume: want !== 'boss' }); }
     }
     { // 내 요새 알림: 영웅 소환 준비, 웨이브 격퇴

@@ -136,7 +136,32 @@
     el.play().catch(() => { c.blocked = true; }); // 첫 입력 전에는 막힌다 → unlock에서 다시
     let v = 0; const iv = setInterval(() => { if (c.dead) return clearInterval(iv); v = Math.min(1, v + 1 / Math.max(1, sec * 20)); el.volume = v * mVol; if (v >= 1) clearInterval(iv); }, 50);
   }
+  // 후반 북소리: 맵 곡은 1분 안팎의 반복이라, 웨이브가 깊어지면 곡의 박자에 맞춘 낮은 북을 겹쳐 같은 곡이 다르게 들리게 한다.
+  // 새 녹음 없이 합성한다(사람 귀 검수 전 · 끄려면 PULSE_ON = false). 단계 0 없음, 1 마디 첫 박(11웨이브~), 2 첫 박·셋째 박 + 앞꾸밈(16웨이브~)
+  const PULSE_ON = true, TEMPO = { cave: [104, 4], fire: [112, 4], wild: [122, 4], forest: [72, 4], water: [60, 4], abyss: [66, 4] };
+  let pulseLv = 0, pulseNext = -1;
+  function drum(t, v) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    o.connect(g); g.connect(mGain); o.start(t); o.stop(t + 0.36);
+  }
+  setInterval(() => { // 0.1초마다 앞으로 0.3초 안에 올 박을 예약한다
+    const c = cur, tp = c && TEMPO[c.id];
+    if (!PULSE_ON || !pulseLv || !tp || !ac || ac.state !== 'running' || !mGain || c.dead || !(c.src || (c.el && !c.el.paused))) { pulseNext = -1; return; }
+    const dur = c.src ? c.src.buffer.duration : c.el.duration; if (!(dur > 0)) return;
+    const now = ac.currentTime, pos = c.src ? (now - c.t0) % dur : c.el.currentTime, half = 30 / tp[0]; // half = 반 박(8분)
+    let k = Math.ceil(pos / half - 1e-6);
+    for (; k * half < pos + 0.3; k++) {
+      const at = now + (k * half - pos); if (at <= pulseNext + half * 0.5) continue;
+      const inBar = ((k % (tp[1] * 2)) + tp[1] * 2) % (tp[1] * 2); // 마디 안에서 몇 번째 8분인가
+      const v = inBar === 0 ? 0.5 : pulseLv >= 2 && inBar === tp[1] ? 0.36 : pulseLv >= 2 && inBar === tp[1] * 2 - 1 ? 0.2 : 0;
+      if (v && k * half < dur - 0.02) { drum(Math.max(now, at), v); pulseNext = at; }
+    }
+  }, 100);
   DD.Music = {
+    // 후반 북소리 단계(0~2). 맵 곡이 흐를 때만 들린다
+    intensity(lv) { pulseLv = lv | 0; },
     get vol() { return mVol; },
     get id() { return cur && cur.id; },
     setVol(v) { mVol = v; if (mGain) mGain.gain.value = v; if (cur && cur.el) cur.el.volume = v; },

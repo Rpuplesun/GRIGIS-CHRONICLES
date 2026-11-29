@@ -267,7 +267,7 @@
     ['방벽(F⁠)은 길 위에 세워 악마를 붙잡아 둡니다. 탑의 사거리 안에 세우면 효과가 큽니다.', 'Barricades (F⁠) go on the road and hold demons in place. They work best inside tower range.', '防壁(F⁠)は道の上に建てて悪魔を足止めします。塔の射程内に置くと効果的です。'],
     ['인구가 차면 같은 유닛 셋을 승급(B⁠·V⁠)시켜 상위 유닛으로 올리세요.', 'When you hit the population cap, merge three identical units (B⁠·V⁠) into a stronger one.', '人口が上限に達したら、同じユニット三体を合成(B⁠·V⁠)して上位ユニットにしましょう。'],
     ['전장이 비면 N⁠으로 다음 웨이브를 앞당길 수 있습니다. 앞당긴 만큼 보너스 골드가 들어옵니다.', 'When the field is clear, press N⁠ to call the next wave early. The earlier you call, the bigger the gold bonus.', '戦場が空になったら、N⁠で次のウェーブを前倒しできます。早めた分だけボーナスゴールドが入ります。'],
-    ['영구 강화는 종족마다 따로 쌓입니다. 영혼석을 모아 체력·공격부터 올리세요.', 'Permanent upgrades are kept per race. Save soul shards and raise HP and ATK first.', '永久強化は種族ごとに別々です。魂石を集めて、まずHPと攻撃を上げましょう。'],
+    ['영혼석은 모든 종족이 함께 씁니다. 강화 레벨은 종족마다 따로이니 체력·공격부터 올리세요.', 'Soul shards are shared by all races. Upgrade levels are kept per race, so raise HP and ATK first.', '魂石はすべての種族で共有します。強化レベルは種族ごとなので、まず体力と攻撃を上げましょう。'],
     ['다섯 번째 웨이브마다 악마 군주가 옵니다. 그 전에 제단을 강화하고 영웅을 불러 두세요.', 'A Demon Lord comes every fifth wave. Upgrade the altar and summon a hero before then.', '5ウェーブごとにデーモンロードが来ます。その前に祭壇を強化し、英雄を呼んでおきましょう。'],
     ['심장이 곧 무너집니다! 어서 병력을 소환하거나 방벽을 세우세요!', 'The Heart is about to fall! Summon troops or raise a barricade, now!', '心臓がもうすぐ崩れます!急いで兵を召喚するか、防壁を建ててください!'],
     ['악마성입니다. 악마성에서는 그 어떤 종족도 제 능력을 발휘하지 못합니다.', 'The Demon Castle. No race fights at its full strength here.', '悪魔城です。ここでは、どの種族も本来の力を出せません。'],
