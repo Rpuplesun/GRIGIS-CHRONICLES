@@ -162,7 +162,7 @@
   function animFrame(e, TT, n) {
     if (n === 2) return ((TT * 6 + e.id) | 0) % 2;
     if (n < 6) return 0;
-    const an = n >= 10 && e.k === 'u' ? 4 : 3;
+    const an = n >= 10 && e.k === 'u' ? n - 6 : 3;
     if (e.atkT > 0) return 6 + Math.min(an - 1, ((1 - e.atkT / 0.3) * an) | 0);
     if (e.mv) return 2 + (((TT * 8 + e.id) | 0) % 4);
     return ((TT * 2 + e.id * 0.37) | 0) % 2;
